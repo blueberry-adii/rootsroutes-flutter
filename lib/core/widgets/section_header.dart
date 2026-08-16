@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;
@@ -34,7 +34,7 @@ class SectionHeader extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       subtitle!,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: context.rr.textSecondary),
                     ),
                   ),
               ],

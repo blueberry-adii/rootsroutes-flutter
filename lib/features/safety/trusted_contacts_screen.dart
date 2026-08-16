@@ -119,7 +119,7 @@ class _TrustedContactsScreenState
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: AppColors.primarySoft,
+                          backgroundColor: context.rr.primarySoft,
                           child: Text(
                             c.contact.name.isNotEmpty
                                 ? c.contact.name.characters.first.toUpperCase()

@@ -94,102 +94,142 @@ class AppColorsDark {
 /// on theme change.
 @immutable
 class RRColors extends ThemeExtension<RRColors> {
+  // Neutrals — flip with theme.
+  final Color background;
+  final Color surface;
+  final Color surfaceAlt;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textMuted;
+  final Color divider;
+
+  // Brand accents — light/dark variants defined for readability.
+  final Color primary;
+  final Color primarySoft;
+  final Color accent;
+  final Color accentSoft;
   final Color roots;
   final Color rootsSoft;
   final Color ocean;
   final Color oceanSoft;
-  final Color accentSoft;
   final Color safe;
   final Color caution;
   final Color risk;
-  final Color surfaceAlt;
-  final Color textSecondary;
-  final Color textMuted;
-  final Color divider;
+
   final List<Color> heroGradient;
   final List<Color> sunsetGradient;
 
   const RRColors({
+    required this.background,
+    required this.surface,
+    required this.surfaceAlt,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textMuted,
+    required this.divider,
+    required this.primary,
+    required this.primarySoft,
+    required this.accent,
+    required this.accentSoft,
     required this.roots,
     required this.rootsSoft,
     required this.ocean,
     required this.oceanSoft,
-    required this.accentSoft,
     required this.safe,
     required this.caution,
     required this.risk,
-    required this.surfaceAlt,
-    required this.textSecondary,
-    required this.textMuted,
-    required this.divider,
     required this.heroGradient,
     required this.sunsetGradient,
   });
 
   static const light = RRColors(
+    background: AppColors.background,
+    surface: AppColors.surface,
+    surfaceAlt: AppColors.surfaceAlt,
+    textPrimary: AppColors.textPrimary,
+    textSecondary: AppColors.textSecondary,
+    textMuted: AppColors.textMuted,
+    divider: AppColors.divider,
+    primary: AppColors.primary,
+    primarySoft: AppColors.primarySoft,
+    accent: AppColors.accent,
+    accentSoft: AppColors.accentSoft,
     roots: AppColors.roots,
     rootsSoft: AppColors.rootsSoft,
     ocean: AppColors.ocean,
     oceanSoft: AppColors.oceanSoft,
-    accentSoft: AppColors.accentSoft,
     safe: AppColors.safe,
     caution: AppColors.caution,
     risk: AppColors.risk,
-    surfaceAlt: AppColors.surfaceAlt,
-    textSecondary: AppColors.textSecondary,
-    textMuted: AppColors.textMuted,
-    divider: AppColors.divider,
     heroGradient: AppColors.heroGradient,
     sunsetGradient: AppColors.sunsetGradient,
   );
 
   static const dark = RRColors(
+    background: AppColorsDark.background,
+    surface: AppColorsDark.surface,
+    surfaceAlt: AppColorsDark.surfaceAlt,
+    textPrimary: AppColorsDark.textPrimary,
+    textSecondary: AppColorsDark.textSecondary,
+    textMuted: AppColorsDark.textMuted,
+    divider: AppColorsDark.divider,
+    primary: AppColorsDark.primary,
+    primarySoft: AppColorsDark.primarySoft,
+    accent: AppColorsDark.accent,
+    accentSoft: AppColorsDark.accentSoft,
     roots: AppColorsDark.roots,
     rootsSoft: AppColorsDark.rootsSoft,
     ocean: AppColorsDark.ocean,
     oceanSoft: AppColorsDark.oceanSoft,
-    accentSoft: AppColorsDark.accentSoft,
     safe: AppColorsDark.safe,
     caution: AppColorsDark.caution,
     risk: AppColorsDark.risk,
-    surfaceAlt: AppColorsDark.surfaceAlt,
-    textSecondary: AppColorsDark.textSecondary,
-    textMuted: AppColorsDark.textMuted,
-    divider: AppColorsDark.divider,
     heroGradient: AppColorsDark.heroGradient,
     sunsetGradient: AppColorsDark.sunsetGradient,
   );
 
   @override
   RRColors copyWith({
+    Color? background,
+    Color? surface,
+    Color? surfaceAlt,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textMuted,
+    Color? divider,
+    Color? primary,
+    Color? primarySoft,
+    Color? accent,
+    Color? accentSoft,
     Color? roots,
     Color? rootsSoft,
     Color? ocean,
     Color? oceanSoft,
-    Color? accentSoft,
     Color? safe,
     Color? caution,
     Color? risk,
-    Color? surfaceAlt,
-    Color? textSecondary,
-    Color? textMuted,
-    Color? divider,
     List<Color>? heroGradient,
     List<Color>? sunsetGradient,
   }) =>
       RRColors(
+        background: background ?? this.background,
+        surface: surface ?? this.surface,
+        surfaceAlt: surfaceAlt ?? this.surfaceAlt,
+        textPrimary: textPrimary ?? this.textPrimary,
+        textSecondary: textSecondary ?? this.textSecondary,
+        textMuted: textMuted ?? this.textMuted,
+        divider: divider ?? this.divider,
+        primary: primary ?? this.primary,
+        primarySoft: primarySoft ?? this.primarySoft,
+        accent: accent ?? this.accent,
+        accentSoft: accentSoft ?? this.accentSoft,
         roots: roots ?? this.roots,
         rootsSoft: rootsSoft ?? this.rootsSoft,
         ocean: ocean ?? this.ocean,
         oceanSoft: oceanSoft ?? this.oceanSoft,
-        accentSoft: accentSoft ?? this.accentSoft,
         safe: safe ?? this.safe,
         caution: caution ?? this.caution,
         risk: risk ?? this.risk,
-        surfaceAlt: surfaceAlt ?? this.surfaceAlt,
-        textSecondary: textSecondary ?? this.textSecondary,
-        textMuted: textMuted ?? this.textMuted,
-        divider: divider ?? this.divider,
         heroGradient: heroGradient ?? this.heroGradient,
         sunsetGradient: sunsetGradient ?? this.sunsetGradient,
       );
@@ -198,18 +238,24 @@ class RRColors extends ThemeExtension<RRColors> {
   RRColors lerp(ThemeExtension<RRColors>? other, double t) {
     if (other is! RRColors) return this;
     return RRColors(
+      background: Color.lerp(background, other.background, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceAlt: Color.lerp(surfaceAlt, other.surfaceAlt, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
+      primary: Color.lerp(primary, other.primary, t)!,
+      primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
       roots: Color.lerp(roots, other.roots, t)!,
       rootsSoft: Color.lerp(rootsSoft, other.rootsSoft, t)!,
       ocean: Color.lerp(ocean, other.ocean, t)!,
       oceanSoft: Color.lerp(oceanSoft, other.oceanSoft, t)!,
-      accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
       safe: Color.lerp(safe, other.safe, t)!,
       caution: Color.lerp(caution, other.caution, t)!,
       risk: Color.lerp(risk, other.risk, t)!,
-      surfaceAlt: Color.lerp(surfaceAlt, other.surfaceAlt, t)!,
-      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
-      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
-      divider: Color.lerp(divider, other.divider, t)!,
       heroGradient: heroGradient,
       sunsetGradient: sunsetGradient,
     );

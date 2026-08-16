@@ -81,9 +81,9 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
           Text('Meet a local',
               style: Theme.of(context).textTheme.displayMedium),
           const SizedBox(height: 4),
-          const Text(
+          Text(
               'Verified guides who\'ve grown up in Varkala. Community-first, safety-aware.',
-              style: TextStyle(color: AppColors.textSecondary)),
+              style: TextStyle(color: context.rr.textSecondary)),
           const SizedBox(height: 16),
           TextField(
             decoration: const InputDecoration(
@@ -112,7 +112,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                         .read(eventLoggerProvider)
                         .log('guides_women_only_toggled', payload: {'value': v});
                   },
-                  selectedColor: AppColors.primarySoft,
+                  selectedColor: context.rr.primarySoft,
                   labelStyle: TextStyle(
                     color: womenOnly
                         ? AppColors.primary
@@ -148,7 +148,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                   onSelected: (v) => setState(() {
                     v ? _selectedTags.add(t) : _selectedTags.remove(t);
                   }),
-                  selectedColor: AppColors.primarySoft,
+                  selectedColor: context.rr.primarySoft,
                   labelStyle: TextStyle(
                     color: sel
                         ? AppColors.primary

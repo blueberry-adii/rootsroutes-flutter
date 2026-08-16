@@ -111,7 +111,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           children: [
             CircleAvatar(
               radius: 16,
-              backgroundColor: AppColors.primarySoft,
+              backgroundColor: context.rr.primarySoft,
               child: Text(
                 other.name.isEmpty
                     ? '?'
@@ -266,7 +266,7 @@ class _MessageBubble extends StatelessWidget {
                   Text(
                     message.body,
                     style: TextStyle(
-                      color: mine ? Colors.white : AppColors.textPrimary,
+                      color: mine ? Colors.white : context.rr.textPrimary,
                       fontSize: 14,
                       height: 1.35,
                     ),

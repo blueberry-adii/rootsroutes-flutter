@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 class GradientScaffold extends StatelessWidget {
   final Widget body;
   final PreferredSizeWidget? appBar;
   final Widget? bottomNavigationBar;
   final Widget? floatingActionButton;
-  final List<Color> gradient;
+  final List<Color>? gradient;
 
   const GradientScaffold({
     super.key,
@@ -15,15 +15,17 @@ class GradientScaffold extends StatelessWidget {
     this.appBar,
     this.bottomNavigationBar,
     this.floatingActionButton,
-    this.gradient = const [AppColors.background, Color(0xFFF1EDE3)],
+    this.gradient,
   });
 
   @override
   Widget build(BuildContext context) {
+    final rr = context.rr;
+    final effective = gradient ?? [rr.background, rr.surfaceAlt];
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: gradient,
+          colors: effective,
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),

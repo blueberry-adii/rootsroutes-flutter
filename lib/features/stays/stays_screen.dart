@@ -94,7 +94,7 @@ class _StayCard extends StatelessWidget {
                 child: TagChip(
                   label: _label(stay.type),
                   background: Colors.white.withValues(alpha: 0.92),
-                  foreground: AppColors.textPrimary,
+                  foreground: context.rr.textPrimary,
                 ),
               ),
               if (stay.isCommunity)
@@ -104,8 +104,8 @@ class _StayCard extends StatelessWidget {
                   child: TagChip(
                     label: 'Community',
                     icon: Icons.diversity_3,
-                    background: AppColors.rootsSoft,
-                    foreground: AppColors.roots,
+                    background: context.rr.rootsSoft,
+                    foreground: context.rr.roots,
                   ),
                 ),
             ],
@@ -128,8 +128,8 @@ class _StayCard extends StatelessWidget {
                   ],
                 ),
                 Text(stay.location,
-                    style: const TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12)),
+                    style: TextStyle(
+                        color: context.rr.textSecondary, fontSize: 12)),
                 const SizedBox(height: 8),
                 Text(stay.description,
                     maxLines: 2,
@@ -147,8 +147,8 @@ class _StayCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(Icons.star,
-                        color: AppColors.accent, size: 14),
+                    Icon(Icons.star,
+                        color: context.rr.accent, size: 14),
                     const SizedBox(width: 4),
                     Text(stay.rating.toStringAsFixed(1),
                         style: const TextStyle(
@@ -201,7 +201,7 @@ class _StaySheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.divider,
+                  color: context.rr.divider,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -228,7 +228,7 @@ class _StaySheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(stay.location,
-                style: const TextStyle(color: AppColors.textSecondary)),
+                style: TextStyle(color: context.rr.textSecondary)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 6,
@@ -236,11 +236,11 @@ class _StaySheet extends StatelessWidget {
               children: [
                 for (final a in stay.amenities) TagChip(label: a),
                 if (stay.isCommunity)
-                  const TagChip(
+                  TagChip(
                     label: 'Community stay',
                     icon: Icons.diversity_3,
-                    background: AppColors.rootsSoft,
-                    foreground: AppColors.roots,
+                    background: context.rr.rootsSoft,
+                    foreground: context.rr.roots,
                   ),
               ],
             ),
@@ -258,8 +258,8 @@ class _StaySheet extends StatelessWidget {
                               fontWeight: FontWeight.w700, fontSize: 18)),
                       Row(
                         children: [
-                          const Icon(Icons.star,
-                              size: 14, color: AppColors.accent),
+                          Icon(Icons.star,
+                              size: 14, color: context.rr.accent),
                           const SizedBox(width: 4),
                           Text(stay.rating.toStringAsFixed(1),
                               style: const TextStyle(

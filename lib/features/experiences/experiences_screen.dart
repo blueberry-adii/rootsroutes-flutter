@@ -87,7 +87,7 @@ class _ExperiencesScreenState extends ConsumerState<ExperiencesScreen> {
                           .read(eventLoggerProvider)
                           .log('experiences_filter', payload: {'category': c});
                     },
-                    selectedColor: AppColors.primarySoft,
+                    selectedColor: context.rr.primarySoft,
                     labelStyle: TextStyle(
                         color: sel
                             ? AppColors.primary
@@ -160,7 +160,7 @@ class _ExperienceCard extends StatelessWidget {
                 child: TagChip(
                   label: exp.category,
                   background: Colors.white.withValues(alpha: 0.92),
-                  foreground: AppColors.textPrimary,
+                  foreground: context.rr.textPrimary,
                 ),
               ),
               Positioned(
@@ -168,8 +168,8 @@ class _ExperienceCard extends StatelessWidget {
                 top: 12,
                 child: TagChip(
                   label: 'Roots ${exp.rootsScore}',
-                  background: AppColors.rootsSoft,
-                  foreground: AppColors.roots,
+                  background: context.rr.rootsSoft,
+                  foreground: context.rr.roots,
                 ),
               ),
             ],
@@ -184,8 +184,8 @@ class _ExperienceCard extends StatelessWidget {
                         fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 2),
                 Text('by ${exp.provider}',
-                    style: const TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12)),
+                    style: TextStyle(
+                        color: context.rr.textSecondary, fontSize: 12)),
                 const SizedBox(height: 10),
                 Text(exp.description,
                     maxLines: 2,
@@ -194,8 +194,8 @@ class _ExperienceCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Icon(Icons.timer_outlined,
-                        size: 14, color: AppColors.textSecondary),
+                    Icon(Icons.timer_outlined,
+                        size: 14, color: context.rr.textSecondary),
                     const SizedBox(width: 4),
                     Text(
                       '${exp.duration.inHours}h ${(exp.duration.inMinutes % 60).toString().padLeft(2, '0')}m',
@@ -203,8 +203,8 @@ class _ExperienceCard extends StatelessWidget {
                           fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(width: 14),
-                    const Icon(Icons.star,
-                        size: 14, color: AppColors.accent),
+                    Icon(Icons.star,
+                        size: 14, color: context.rr.accent),
                     const SizedBox(width: 4),
                     Text(exp.rating.toStringAsFixed(1),
                         style: const TextStyle(
@@ -252,7 +252,7 @@ class _ExperienceSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.divider,
+                  color: context.rr.divider,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -277,7 +277,7 @@ class _ExperienceSheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text('by ${exp.provider}',
-                style: const TextStyle(color: AppColors.textSecondary)),
+                style: TextStyle(color: context.rr.textSecondary)),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -290,8 +290,8 @@ class _ExperienceSheet extends StatelessWidget {
                 const SizedBox(width: 6),
                 TagChip(
                   label: 'Roots ${exp.rootsScore}',
-                  background: AppColors.rootsSoft,
-                  foreground: AppColors.roots,
+                  background: context.rr.rootsSoft,
+                  foreground: context.rr.roots,
                 ),
               ],
             ),

@@ -73,8 +73,8 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
                         TagChip(
                           label: 'AI-ranked',
                           icon: Icons.auto_awesome,
-                          background: AppColors.accentSoft,
-                          foreground: AppColors.accent,
+                          background: context.rr.accentSoft,
+                          foreground: context.rr.accent,
                         ),
                       ],
                     ),
@@ -91,19 +91,19 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.oceanSoft,
+                        color: context.rr.oceanSoft,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(Icons.info_outline,
-                              color: AppColors.ocean, size: 18),
+                              color: context.rr.ocean, size: 18),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Actual road/rail data comes from your maps provider. AI only re-ranks; it never invents routes.',
                               style: TextStyle(
-                                  color: AppColors.ocean, fontSize: 12),
+                                  color: context.rr.ocean, fontSize: 12),
                             ),
                           ),
                         ],
@@ -145,16 +145,16 @@ class _MapPlaceholder extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.map_outlined,
-                    size: 64, color: AppColors.textSecondary),
+                Icon(Icons.map_outlined,
+                    size: 64, color: context.rr.textSecondary),
                 const SizedBox(height: 8),
                 Text('${trip.request.origin} → ${trip.request.destination}',
                     style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 4),
                 Text('Map preview (${route.mode.name})',
-                    style: const TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12)),
+                    style: TextStyle(
+                        color: context.rr.textSecondary, fontSize: 12)),
               ],
             ),
           ),
@@ -179,9 +179,9 @@ class _RouteTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return RRCard(
       onTap: onTap,
-      color: selected ? AppColors.primarySoft : null,
+      color: selected ? context.rr.primarySoft : null,
       border: Border.all(
-        color: selected ? scheme.primary : AppColors.divider,
+        color: selected ? scheme.primary : context.rr.divider,
         width: selected ? 1.4 : 1,
       ),
       padding: const EdgeInsets.all(14),
@@ -199,8 +199,8 @@ class _RouteTile extends StatelessWidget {
               ),
               TagChip(
                 label: 'Score ${route.routeScore}',
-                background: AppColors.accentSoft,
-                foreground: AppColors.accent,
+                background: context.rr.accentSoft,
+                foreground: context.rr.accent,
               ),
             ],
           ),
@@ -209,9 +209,11 @@ class _RouteTile extends StatelessWidget {
             spacing: 10,
             runSpacing: 6,
             children: [
-              _iconLabel(Icons.timer_outlined, _fmtDuration(route.totalDuration)),
-              _iconLabel(Icons.currency_rupee, formatInr(route.totalCostInr)),
-              _iconLabel(Icons.route_outlined,
+              _iconLabel(context, Icons.timer_outlined,
+                  _fmtDuration(route.totalDuration)),
+              _iconLabel(
+                  context, Icons.currency_rupee, formatInr(route.totalCostInr)),
+              _iconLabel(context, Icons.route_outlined,
                   '${route.distanceKm.toStringAsFixed(0)} km'),
             ],
           ),
@@ -220,11 +222,11 @@ class _RouteTile extends StatelessWidget {
     );
   }
 
-  Widget _iconLabel(IconData icon, String text) {
+  Widget _iconLabel(BuildContext context, IconData icon, String text) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: context.rr.textSecondary),
         const SizedBox(width: 4),
         Text(text,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),

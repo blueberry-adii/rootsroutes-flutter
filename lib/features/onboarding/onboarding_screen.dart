@@ -122,7 +122,7 @@ class _StepIndicator extends StatelessWidget {
               height: 4,
               margin: EdgeInsets.only(right: i == total - 1 ? 0 : 6),
               decoration: BoxDecoration(
-                color: active ? AppColors.primary : AppColors.divider,
+                color: active ? AppColors.primary : context.rr.divider,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -151,7 +151,7 @@ class _PageScaffold extends StatelessWidget {
         children: [
           Text(title, style: Theme.of(context).textTheme.displayMedium),
           const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(subtitle, style: TextStyle(color: context.rr.textSecondary)),
           const SizedBox(height: 24),
           child,
         ],
@@ -179,9 +179,9 @@ class _StylePage extends StatelessWidget {
             selected: selected,
             onSelected: (_) => onChange(s),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            selectedColor: AppColors.primarySoft,
+            selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : AppColors.textPrimary,
+              color: selected ? AppColors.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -221,9 +221,9 @@ class _InterestsPage extends StatelessWidget {
               v ? s.add(i) : s.remove(i);
               onChange(s);
             },
-            selectedColor: AppColors.primarySoft,
+            selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : AppColors.textPrimary,
+              color: selected ? AppColors.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -255,19 +255,19 @@ class _BudgetPage extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 decoration: BoxDecoration(
                   color:
-                      selected ? AppColors.primarySoft : AppColors.surface,
+                      selected ? context.rr.primarySoft : context.rr.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                       color: selected
                           ? AppColors.primary
-                          : AppColors.divider),
+                          : context.rr.divider),
                 ),
                 child: Row(
                   children: [
                     Icon(_icon(b),
                         color: selected
                             ? AppColors.primary
-                            : AppColors.textSecondary),
+                            : context.rr.textSecondary),
                     const SizedBox(width: 12),
                     Text(_label(b),
                         style: const TextStyle(
@@ -321,14 +321,14 @@ class _TransportPage extends StatelessWidget {
                     size: 16,
                     color: selected
                         ? AppColors.primary
-                        : AppColors.textSecondary),
+                        : context.rr.textSecondary),
                 const SizedBox(width: 6),
                 Text(_label(t)),
               ],
             ),
-            selectedColor: AppColors.primarySoft,
+            selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : AppColors.textPrimary,
+              color: selected ? AppColors.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -365,7 +365,7 @@ class _SafetyPage extends StatelessWidget {
       return SwitchListTile.adaptive(
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            style: TextStyle(color: context.rr.textSecondary, fontSize: 12)),
         value: v,
         onChanged: (nv) => onChange(apply(nv)),
         contentPadding: EdgeInsets.zero,

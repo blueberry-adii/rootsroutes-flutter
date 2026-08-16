@@ -67,7 +67,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: context.rr.primarySoft,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Padding(
@@ -81,9 +81,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 Text('Welcome back',
                     style: Theme.of(context).textTheme.displayMedium),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Sign in to plan safer, more personal trips.',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: context.rr.textSecondary),
                 ),
                 const SizedBox(height: 28),
                 TextFormField(
@@ -108,7 +108,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: AppColors.risk)),
+                  Text(_error!, style: TextStyle(color: context.rr.risk)),
                 ],
                 const SizedBox(height: 24),
                 PrimaryButton(
@@ -141,17 +141,17 @@ class _DemoHint extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.oceanSoft,
+        color: context.rr.oceanSoft,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.info_outline, size: 18, color: AppColors.ocean),
+          Icon(Icons.info_outline, size: 18, color: context.rr.ocean),
           SizedBox(width: 8),
           Expanded(
             child: Text(
               'Demo build — any email + 4+ char password works.',
-              style: TextStyle(color: AppColors.ocean, fontSize: 12),
+              style: TextStyle(color: context.rr.ocean, fontSize: 12),
             ),
           ),
         ],

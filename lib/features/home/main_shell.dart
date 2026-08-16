@@ -226,7 +226,7 @@ class _TopBar extends ConsumerWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: AppColors.primarySoft,
+            color: context.rr.primarySoft,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Center(
@@ -501,7 +501,7 @@ class _NoTripsCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.primarySoft,
+              color: context.rr.primarySoft,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(Icons.auto_awesome, color: scheme.primary),
@@ -568,7 +568,7 @@ class _TripSummaryTile extends StatelessWidget {
           const SizedBox(width: 8),
           TagChip(
             label: status,
-            background: AppColors.primarySoft,
+            background: context.rr.primarySoft,
             foreground: scheme.primary,
           ),
         ],

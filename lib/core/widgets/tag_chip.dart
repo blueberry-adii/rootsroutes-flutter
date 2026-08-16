@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 class TagChip extends StatelessWidget {
   final String label;
@@ -20,11 +20,12 @@ class TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = foreground ?? AppColors.textPrimary;
+    final rr = context.rr;
+    final fg = foreground ?? rr.textPrimary;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: background ?? AppColors.surfaceAlt,
+        color: background ?? rr.surfaceAlt,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(

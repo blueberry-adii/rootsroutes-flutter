@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 class NetworkImageBox extends StatelessWidget {
   final String url;
@@ -22,6 +22,7 @@ class NetworkImageBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rr = context.rr;
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.circular(16),
       child: CachedNetworkImage(
@@ -30,20 +31,19 @@ class NetworkImageBox extends StatelessWidget {
         height: height,
         fit: fit,
         placeholder: (_, _) => Shimmer.fromColors(
-          baseColor: AppColors.surfaceAlt,
-          highlightColor: AppColors.divider,
+          baseColor: rr.surfaceAlt,
+          highlightColor: rr.divider,
           child: Container(
             width: width,
             height: height,
-            color: AppColors.surfaceAlt,
+            color: rr.surfaceAlt,
           ),
         ),
         errorWidget: (_, _, _) => Container(
           width: width,
           height: height,
-          color: AppColors.surfaceAlt,
-          child: const Icon(Icons.image_not_supported_outlined,
-              color: AppColors.textMuted),
+          color: rr.surfaceAlt,
+          child: Icon(Icons.image_not_supported_outlined, color: rr.textMuted),
         ),
       ),
     );

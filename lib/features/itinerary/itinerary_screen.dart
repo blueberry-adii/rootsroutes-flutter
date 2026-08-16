@@ -183,7 +183,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen>
             isScrollable: true,
             indicatorColor: AppColors.primary,
             labelColor: AppColors.primary,
-            unselectedLabelColor: AppColors.textSecondary,
+            unselectedLabelColor: context.rr.textSecondary,
             tabs: [
               for (int i = 0; i < days.length; i++)
                 Tab(text: 'Day ${i + 1}'),
@@ -310,13 +310,13 @@ class _ActivityCard extends StatelessWidget {
                         fontWeight: FontWeight.w700, fontSize: 13)),
                 const SizedBox(height: 4),
                 Text('${a.duration.inMinutes}m',
-                    style: const TextStyle(
-                        color: AppColors.textMuted, fontSize: 11)),
+                    style: TextStyle(
+                        color: context.rr.textMuted, fontSize: 11)),
                 const SizedBox(height: 8),
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: isLast ? Colors.transparent : AppColors.divider,
+                    color: isLast ? Colors.transparent : context.rr.divider,
                   ),
                 ),
               ],
@@ -330,7 +330,7 @@ class _ActivityCard extends StatelessWidget {
               margin: const EdgeInsets.only(top: 2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: a.visited ? AppColors.primary : AppColors.surface,
+                color: a.visited ? AppColors.primary : context.rr.surface,
                 border: Border.all(color: AppColors.primary, width: 2),
               ),
               child: a.visited
@@ -348,7 +348,7 @@ class _ActivityCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        _kindIcon(a.kind),
+                        _kindIcon(context, a.kind),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(a.title,
@@ -356,8 +356,8 @@ class _ActivityCard extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                   fontSize: 15,
                                   color: a.visited
-                                      ? AppColors.textMuted
-                                      : AppColors.textPrimary,
+                                      ? context.rr.textMuted
+                                      : context.rr.textPrimary,
                                   decoration: a.visited
                                       ? TextDecoration.lineThrough
                                       : null)),
@@ -370,8 +370,8 @@ class _ActivityCard extends StatelessWidget {
                             const PopupMenuItem(
                                 value: 'remove', child: Text('Remove')),
                           ],
-                          icon: const Icon(Icons.more_horiz,
-                              color: AppColors.textMuted),
+                          icon: Icon(Icons.more_horiz,
+                              color: context.rr.textMuted),
                         ),
                       ],
                     ),
@@ -379,8 +379,8 @@ class _ActivityCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(left: 26, top: 2),
                         child: Text(a.subtitle,
-                            style: const TextStyle(
-                                color: AppColors.textSecondary,
+                            style: TextStyle(
+                                color: context.rr.textSecondary,
                                 fontSize: 12)),
                       ),
                     const SizedBox(height: 10),
@@ -409,20 +409,20 @@ class _ActivityCard extends StatelessWidget {
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(left: 26),
                         decoration: BoxDecoration(
-                          color: AppColors.rootsSoft,
+                          color: context.rr.rootsSoft,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.tips_and_updates_outlined,
-                                size: 16, color: AppColors.roots),
+                            Icon(Icons.tips_and_updates_outlined,
+                                size: 16, color: context.rr.roots),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Local tip · ${a.localTip}',
-                                style: const TextStyle(
-                                    color: AppColors.roots,
+                                style: TextStyle(
+                                    color: context.rr.roots,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600),
                               ),
@@ -441,14 +441,15 @@ class _ActivityCard extends StatelessWidget {
     );
   }
 
-  Widget _kindIcon(ActivityKind k) {
+  Widget _kindIcon(BuildContext context, ActivityKind k) {
+    final rr = context.rr;
     final (icon, color) = switch (k) {
-      ActivityKind.travel => (Icons.directions_transit, AppColors.ocean),
+      ActivityKind.travel => (Icons.directions_transit, rr.ocean),
       ActivityKind.checkIn => (Icons.hotel_outlined, AppColors.primary),
-      ActivityKind.sightsee => (Icons.location_city, AppColors.accent),
-      ActivityKind.meal => (Icons.restaurant, AppColors.accent),
-      ActivityKind.experience => (Icons.local_activity, AppColors.roots),
-      ActivityKind.rest => (Icons.bedtime_outlined, AppColors.textMuted),
+      ActivityKind.sightsee => (Icons.location_city, rr.accent),
+      ActivityKind.meal => (Icons.restaurant, rr.accent),
+      ActivityKind.experience => (Icons.local_activity, rr.roots),
+      ActivityKind.rest => (Icons.bedtime_outlined, rr.textMuted),
     };
     return Icon(icon, size: 18, color: color);
   }

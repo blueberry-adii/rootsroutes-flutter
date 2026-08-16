@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models/itinerary.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 class SafetyPill extends StatelessWidget {
   final SafetyIndicator level;
@@ -9,19 +9,20 @@ class SafetyPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color = AppColors.safe;
-    IconData icon = Icons.verified_user_outlined;
+    final rr = context.rr;
+    Color color;
+    IconData icon;
     switch (level) {
       case SafetyIndicator.high:
-        color = AppColors.safe;
+        color = rr.safe;
         icon = Icons.verified_user_outlined;
         break;
       case SafetyIndicator.moderate:
-        color = AppColors.caution;
+        color = rr.caution;
         icon = Icons.shield_outlined;
         break;
       case SafetyIndicator.caution:
-        color = AppColors.risk;
+        color = rr.risk;
         icon = Icons.warning_amber_outlined;
         break;
     }

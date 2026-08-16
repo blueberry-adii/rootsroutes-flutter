@@ -177,7 +177,7 @@ class _ProgressBar extends StatelessWidget {
         value: (current + 1) / total,
         minHeight: 6,
         color: AppColors.primary,
-        backgroundColor: AppColors.divider,
+        backgroundColor: context.rr.divider,
         borderRadius: BorderRadius.circular(4),
       ),
     );
@@ -204,7 +204,7 @@ class _StepScaffold extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.displayMedium),
           const SizedBox(height: 6),
           Text(subtitle,
-              style: const TextStyle(color: AppColors.textSecondary)),
+              style: TextStyle(color: context.rr.textSecondary)),
           const SizedBox(height: 20),
           child,
         ],
@@ -290,9 +290,9 @@ class _WhenStepState extends State<_WhenStep> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Travel dates',
+                  Text('Travel dates',
                       style: TextStyle(
-                          color: AppColors.textSecondary, fontSize: 12)),
+                          color: context.rr.textSecondary, fontSize: 12)),
                   Text(
                     formatDateRange(widget.start, widget.end),
                     style: const TextStyle(
@@ -301,8 +301,8 @@ class _WhenStepState extends State<_WhenStep> {
                 ],
               ),
             ),
-            const Icon(Icons.edit_calendar_outlined,
-                color: AppColors.textMuted),
+            Icon(Icons.edit_calendar_outlined,
+                color: context.rr.textMuted),
           ],
         ),
       ),
@@ -338,9 +338,9 @@ class _WithStep extends StatelessWidget {
                 selected: sel,
                 onSelected: (_) => onStyle(s),
                 label: Text(_label(s)),
-                selectedColor: AppColors.primarySoft,
+                selectedColor: context.rr.primarySoft,
                 labelStyle: TextStyle(
-                  color: sel ? AppColors.primary : AppColors.textPrimary,
+                  color: sel ? AppColors.primary : context.rr.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               );
@@ -404,9 +404,9 @@ class _InterestsStep extends StatelessWidget {
               v ? s.add(i) : s.remove(i);
               onChange(s);
             },
-            selectedColor: AppColors.primarySoft,
+            selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : AppColors.textPrimary,
+              color: selected ? AppColors.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -486,11 +486,11 @@ class _BudgetStepState extends State<_BudgetStep> {
         _controller.text = amount.toString();
         widget.onChange(amount);
       },
-      selectedColor: AppColors.primarySoft,
+      selectedColor: context.rr.primarySoft,
       labelStyle: TextStyle(
         color: widget.value == amount
             ? AppColors.primary
-            : AppColors.textPrimary,
+            : context.rr.textPrimary,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -538,11 +538,11 @@ class _TransportStep extends StatelessWidget {
                     size: 16,
                     color: sel
                         ? AppColors.primary
-                        : AppColors.textSecondary),
+                        : context.rr.textSecondary),
                 label: Text(_label(t)),
-                selectedColor: AppColors.primarySoft,
+                selectedColor: context.rr.primarySoft,
                 labelStyle: TextStyle(
-                  color: sel ? AppColors.primary : AppColors.textPrimary,
+                  color: sel ? AppColors.primary : context.rr.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               );
@@ -564,11 +564,11 @@ class _TransportStep extends StatelessWidget {
                     size: 16,
                     color: sel
                         ? AppColors.primary
-                        : AppColors.textSecondary),
+                        : context.rr.textSecondary),
                 label: Text(r.$2),
-                selectedColor: AppColors.primarySoft,
+                selectedColor: context.rr.primarySoft,
                 labelStyle: TextStyle(
-                  color: sel ? AppColors.primary : AppColors.textPrimary,
+                  color: sel ? AppColors.primary : context.rr.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               );

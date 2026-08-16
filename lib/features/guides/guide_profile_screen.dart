@@ -95,13 +95,13 @@ class GuideProfileScreen extends ConsumerWidget {
                       label: 'Rating',
                       value: guide.rating.toStringAsFixed(1),
                       icon: Icons.star,
-                      color: AppColors.accent,
+                      color: context.rr.accent,
                     ),
                     _StatBox(
                       label: 'Reviews',
                       value: '${guide.reviewsCount}',
                       icon: Icons.chat_bubble_outline,
-                      color: AppColors.ocean,
+                      color: context.rr.ocean,
                     ),
                     _StatBox(
                       label: 'Experience',
@@ -122,8 +122,8 @@ class GuideProfileScreen extends ConsumerWidget {
                   children: guide.languages
                       .map((l) => TagChip(
                           label: l,
-                          background: AppColors.oceanSoft,
-                          foreground: AppColors.ocean))
+                          background: context.rr.oceanSoft,
+                          foreground: context.rr.ocean))
                       .toList(),
                 ),
                 const SizedBox(height: 20),
@@ -134,8 +134,8 @@ class GuideProfileScreen extends ConsumerWidget {
                   children: guide.expertise
                       .map((e) => TagChip(
                           label: e,
-                          background: AppColors.rootsSoft,
-                          foreground: AppColors.roots))
+                          background: context.rr.rootsSoft,
+                          foreground: context.rr.roots))
                       .toList(),
                 ),
                 const SizedBox(height: 20),
@@ -145,8 +145,8 @@ class GuideProfileScreen extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.currency_rupee,
-                              color: AppColors.textSecondary, size: 18),
+                          Icon(Icons.currency_rupee,
+                              color: context.rr.textSecondary, size: 18),
                           const SizedBox(width: 8),
                           const Text('Per day',
                               style: TextStyle(fontWeight: FontWeight.w600)),
@@ -165,8 +165,8 @@ class GuideProfileScreen extends ConsumerWidget {
                       const Divider(height: 20),
                       Row(
                         children: [
-                          const Icon(Icons.calendar_month_outlined,
-                              color: AppColors.textSecondary, size: 18),
+                          Icon(Icons.calendar_month_outlined,
+                              color: context.rr.textSecondary, size: 18),
                           const SizedBox(width: 8),
                           const Text('Availability',
                               style: TextStyle(fontWeight: FontWeight.w600)),
@@ -182,8 +182,8 @@ class GuideProfileScreen extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: guide.availableForDemoDates
-                                    ? AppColors.safe
-                                    : AppColors.risk,
+                                    ? context.rr.safe
+                                    : context.rr.risk,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -261,10 +261,10 @@ class GuideProfileScreen extends ConsumerWidget {
                 ),
                 if (guide.isDemo) ...[
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Note: this is a demo profile. Real guides go through KYC + community vetting.',
                     style: TextStyle(
-                        color: AppColors.textMuted, fontSize: 11),
+                        color: context.rr.textMuted, fontSize: 11),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -339,7 +339,7 @@ class _DemoReview extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 14,
-                backgroundColor: AppColors.primarySoft,
+                backgroundColor: context.rr.primarySoft,
                 child: Text(author.characters.first,
                     style: const TextStyle(
                         color: AppColors.primary,
@@ -354,7 +354,7 @@ class _DemoReview extends StatelessWidget {
                     5,
                     (i) => Icon(
                           i < stars ? Icons.star : Icons.star_border,
-                          color: AppColors.accent,
+                          color: context.rr.accent,
                           size: 14,
                         )),
               ),

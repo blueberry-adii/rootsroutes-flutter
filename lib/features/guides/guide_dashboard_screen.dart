@@ -67,9 +67,9 @@ class GuideDashboardScreen extends ConsumerWidget {
           Text('Namaskaram, ${user?.name ?? 'Guide'}',
               style: Theme.of(context).textTheme.displayMedium),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Your guide profile is live. Travellers can now match with you.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.rr.textSecondary),
           ),
           const SizedBox(height: 20),
           const _AadharVerificationCard(),
@@ -117,10 +117,10 @@ class GuideDashboardScreen extends ConsumerWidget {
                       children: [
                         Icon(Icons.inbox_outlined, color: rr.textMuted),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'No requests yet. Travellers who match your expertise will appear here.',
-                            style: TextStyle(color: AppColors.textSecondary),
+                            style: TextStyle(color: context.rr.textSecondary),
                           ),
                         ),
                       ],
@@ -412,7 +412,7 @@ class _RequestTile extends StatelessWidget {
               else
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: AppColors.primarySoft,
+                  backgroundColor: context.rr.primarySoft,
                   child: Text(
                     request.touristName.isEmpty
                         ? '?'

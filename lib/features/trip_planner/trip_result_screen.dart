@@ -95,23 +95,23 @@ class TripResultScreen extends ConsumerWidget {
                                       fontWeight: FontWeight.w700, fontSize: 14)),
                               const SizedBox(height: 2),
                               Text('${p.category} · ${p.bestTime}',
-                                  style: const TextStyle(
-                                      color: AppColors.textSecondary,
+                                  style: TextStyle(
+                                      color: context.rr.textSecondary,
                                       fontSize: 11)),
                               const SizedBox(height: 6),
                               Row(
                                 children: [
-                                  const Icon(Icons.star,
-                                      color: AppColors.accent, size: 12),
+                                  Icon(Icons.star,
+                                      color: context.rr.accent, size: 12),
                                   const SizedBox(width: 3),
                                   Text(p.rating.toStringAsFixed(1),
                                       style: const TextStyle(fontSize: 12)),
                                   const SizedBox(width: 8),
                                   Text(
                                       '${p.visitDuration.inMinutes ~/ 60}h ${p.visitDuration.inMinutes % 60}m',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.textSecondary)),
+                                          color: context.rr.textSecondary)),
                                 ],
                               ),
                             ],
@@ -157,16 +157,16 @@ class TripResultScreen extends ConsumerWidget {
                                   fontWeight: FontWeight.w700, fontSize: 14)),
                           const SizedBox(height: 2),
                           Text('${e.category} · ${e.provider}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textSecondary)),
+                                  color: context.rr.textSecondary)),
                           const SizedBox(height: 6),
                           Row(
                             children: [
                               TagChip(
                                 label: 'Roots ${e.rootsScore}',
-                                background: AppColors.rootsSoft,
-                                foreground: AppColors.roots,
+                                background: context.rr.rootsSoft,
+                                foreground: context.rr.roots,
                               ),
                               const SizedBox(width: 6),
                               Text(formatInr(e.priceInr),
@@ -185,7 +185,7 @@ class TripResultScreen extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: Container(
-        color: AppColors.surface,
+        color: context.rr.surface,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: SafeArea(
           top: false,
@@ -418,7 +418,7 @@ class _RouteCard extends StatelessWidget {
               const SizedBox(width: 8),
               TagChip(
                 label: 'Score ${r.routeScore}',
-                background: AppColors.primarySoft,
+                background: context.rr.primarySoft,
                 foreground: scheme.primary,
               ),
             ],
@@ -452,7 +452,7 @@ class _MiniStat extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: context.rr.textSecondary),
         const SizedBox(width: 4),
         Text(label,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -472,15 +472,15 @@ class _StayCard extends StatelessWidget {
         onTap: () => context.push(AppRoutes.stays),
         child: Row(
           children: [
-            const Icon(Icons.hotel_outlined,
-                color: AppColors.textSecondary),
+            Icon(Icons.hotel_outlined,
+                color: context.rr.textSecondary),
             const SizedBox(width: 12),
             const Expanded(
               child: Text('Browse stays',
                   style: TextStyle(fontWeight: FontWeight.w600)),
             ),
-            const Icon(Icons.chevron_right,
-                color: AppColors.textSecondary),
+            Icon(Icons.chevron_right,
+                color: context.rr.textSecondary),
           ],
         ),
       );
@@ -526,8 +526,8 @@ class _StayCard extends StatelessWidget {
                     Text(s.location,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: AppColors.textSecondary, fontSize: 12)),
+                        style: TextStyle(
+                            color: context.rr.textSecondary, fontSize: 12)),
                     const Spacer(),
                     Row(
                       children: [
@@ -535,8 +535,8 @@ class _StayCard extends StatelessWidget {
                             style: const TextStyle(fontWeight: FontWeight.w700)),
                         const Spacer(),
                         Row(children: [
-                          const Icon(Icons.star,
-                              size: 14, color: AppColors.accent),
+                          Icon(Icons.star,
+                              size: 14, color: context.rr.accent),
                           const SizedBox(width: 3),
                           Text(s.rating.toStringAsFixed(1),
                               style: const TextStyle(fontSize: 12)),
@@ -565,15 +565,15 @@ class _GuideCard extends StatelessWidget {
         onTap: () => context.push(AppRoutes.guidesTab),
         child: Row(
           children: [
-            const Icon(Icons.handshake_outlined,
-                color: AppColors.textSecondary),
+            Icon(Icons.handshake_outlined,
+                color: context.rr.textSecondary),
             const SizedBox(width: 12),
             const Expanded(
               child: Text('Browse local guides',
                   style: TextStyle(fontWeight: FontWeight.w600)),
             ),
-            const Icon(Icons.chevron_right,
-                color: AppColors.textSecondary),
+            Icon(Icons.chevron_right,
+                color: context.rr.textSecondary),
           ],
         ),
       );
@@ -648,7 +648,7 @@ class _GuideCard extends StatelessWidget {
                   .map((r) => TagChip(
                         label: r,
                         icon: Icons.check_circle_outline,
-                        background: AppColors.primarySoft,
+                        background: context.rr.primarySoft,
                         foreground: AppColors.primary,
                       ))
                   .toList(),
@@ -668,7 +668,7 @@ class _MatchBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.12),
+        color: context.rr.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -676,11 +676,11 @@ class _MatchBadge extends StatelessWidget {
           Text('AI match',
               style: TextStyle(
                   fontSize: 10,
-                  color: AppColors.accent.withValues(alpha: 0.9),
+                  color: context.rr.accent.withValues(alpha: 0.9),
                   fontWeight: FontWeight.w700)),
           Text('$percent%',
-              style: const TextStyle(
-                  color: AppColors.accent,
+              style: TextStyle(
+                  color: context.rr.accent,
                   fontWeight: FontWeight.w700,
                   fontSize: 18)),
         ],

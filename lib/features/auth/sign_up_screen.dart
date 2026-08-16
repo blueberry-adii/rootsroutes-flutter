@@ -76,9 +76,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 Text('Create your account',
                     style: Theme.of(context).textTheme.displayMedium),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Who are you?',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: context.rr.textSecondary),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -146,7 +146,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: AppColors.risk)),
+                  Text(_error!, style: TextStyle(color: context.rr.risk)),
                 ],
                 const SizedBox(height: 24),
                 PrimaryButton(
@@ -184,10 +184,10 @@ class _RoleCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primarySoft : AppColors.surface,
+          color: selected ? context.rr.primarySoft : context.rr.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.divider,
+            color: selected ? AppColors.primary : context.rr.divider,
             width: selected ? 1.6 : 1,
           ),
         ),
@@ -195,7 +195,7 @@ class _RoleCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
+                color: selected ? AppColors.primary : context.rr.textSecondary,
                 size: 26),
             const SizedBox(height: 12),
             Text(title,

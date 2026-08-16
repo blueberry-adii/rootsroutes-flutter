@@ -107,7 +107,7 @@ class TripTrackingScreen extends ConsumerWidget {
                   icon: Icons.shield_outlined,
                   label: 'Safety',
                   onTap: () => context.push(AppRoutes.safetyTab),
-                  color: AppColors.safe,
+                  color: context.rr.safe,
                 ),
               ),
             ],
@@ -131,8 +131,8 @@ class TripTrackingScreen extends ConsumerWidget {
                           style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: a.visited
-                                  ? AppColors.textMuted
-                                  : AppColors.textPrimary,
+                                  ? context.rr.textMuted
+                                  : context.rr.textPrimary,
                               decoration: a.visited
                                   ? TextDecoration.lineThrough
                                   : null)),
@@ -141,8 +141,8 @@ class TripTrackingScreen extends ConsumerWidget {
                       const Icon(Icons.check_circle,
                           color: AppColors.primary, size: 18)
                     else
-                      const Icon(Icons.chevron_right,
-                          color: AppColors.textMuted),
+                      Icon(Icons.chevron_right,
+                          color: context.rr.textMuted),
                   ],
                 ),
               ),
@@ -210,7 +210,7 @@ class _NextStopCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.primarySoft,
+              color: context.rr.primarySoft,
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(Icons.navigation, color: AppColors.primary),
@@ -220,9 +220,9 @@ class _NextStopCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Next stop',
+                Text('Next stop',
                     style: TextStyle(
-                        color: AppColors.textSecondary, fontSize: 11)),
+                        color: context.rr.textSecondary, fontSize: 11)),
                 Text(activity.title,
                     style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 16)),

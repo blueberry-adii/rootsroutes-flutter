@@ -191,7 +191,7 @@ class _LocalCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: AppColors.primarySoft,
+                  backgroundColor: context.rr.primarySoft,
                   child: Text(
                     contact.name.isEmpty
                         ? '?'
@@ -259,7 +259,7 @@ class _ConversationTile extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: AppColors.primarySoft,
+            backgroundColor: context.rr.primarySoft,
             child: Text(
               convo.other.name.isEmpty
                   ? '?'
@@ -305,7 +305,7 @@ class _ConversationTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: convo.unreadCount > 0
-                              ? AppColors.textPrimary
+                              ? context.rr.textPrimary
                               : rr.textSecondary,
                           fontSize: 12,
                           fontWeight: convo.unreadCount > 0
