@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/models/destination.dart';
 import '../../data/models/guide.dart';
+import '../../data/models/message.dart';
 import '../../data/models/trip.dart';
 import '../../features/auth/auth_gate.dart';
 import '../../features/auth/sign_in_screen.dart';
@@ -14,6 +15,8 @@ import '../../features/guides/guide_profile_screen.dart';
 import '../../features/guides/guides_screen.dart';
 import '../../features/home/main_shell.dart';
 import '../../features/itinerary/itinerary_screen.dart';
+import '../../features/messages/chat_screen.dart';
+import '../../features/messages/messages_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/reviews/review_screen.dart';
@@ -59,6 +62,8 @@ class AppRoutes {
   static const review = '/review';
   static const settings = '/settings';
   static const trustedContacts = '/trusted-contacts';
+  static const messages = '/messages';
+  static const chat = '/chat';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -196,6 +201,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.trustedContacts,
         builder: (_, _) => const TrustedContactsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.messages,
+        builder: (_, _) => const MessagesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.chat,
+        builder: (_, state) {
+          final convo = state.extra as Conversation;
+          return ChatScreen(conversation: convo);
+        },
       ),
     ],
   );

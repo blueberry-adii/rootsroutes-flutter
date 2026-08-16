@@ -3,13 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../api/api_client.dart';
 import '../api/api_dtos.dart';
 import '../api/safe_parse.dart';
-import '../mock/mock_destinations.dart';
-import '../mock/mock_experiences.dart';
-import '../mock/mock_guides.dart';
-import '../mock/mock_stays.dart';
-import '../models/guide.dart';
 import '../models/itinerary.dart';
-import '../models/route_option.dart';
 import '../models/tourist_preferences.dart';
 import '../models/trip.dart';
 
@@ -310,6 +304,9 @@ class TripsApiRepository {
       safety: safety,
     );
 
+    // Trip summaries from GET /trips don't carry recommendation blobs; the
+    // itinerary screen fetches those separately via /ai + /guides + /stays
+    // when the user opens the trip.
     final itinerary = GeneratedItinerary(
       id: (m['id'] as String?) ?? const Uuid().v4(),
       origin: origin,
@@ -323,13 +320,6 @@ class TripsApiRepository {
       safetyIndicator: _safetyFrom(m['safetyIndicator'] as String?),
       rootsScore: (m['rootsScore'] as int?) ?? 85,
       days: days.isEmpty ? _emptyDays(start, end) : days,
-      recommendedPlaces:
-          MockDestinations.varkalaPlaces.take(4).toList(),
-      recommendedExperiences: MockExperiences.all.take(3).toList(),
-      recommendedStay: MockStays.all.first,
-      recommendedGuide: _fallbackGuideMatch(),
-      primaryRoute: _placeholderRoute(),
-      alternativeRoutes: const [],
       explanations:
           _asList(m['explanations']).whereType<String>().toList(),
     );
@@ -422,26 +412,6 @@ class TripsApiRepository {
         'cancelled' => TripStatus.cancelled,
         _ => TripStatus.planned,
       };
-
-  GuideMatch _fallbackGuideMatch() {
-    final g = MockGuides.all.first;
-    return GuideMatch(
-      guide: g,
-      matchPercent: 88,
-      reasons: const ['Recommended for you'],
-    );
-  }
-
-  RouteOption _placeholderRoute() => const RouteOption(
-        id: 'route_placeholder',
-        mode: RouteMode.balanced,
-        totalDuration: Duration(hours: 15, minutes: 30),
-        distanceKm: 815,
-        totalCostInr: 1450,
-        routeScore: 85,
-        safetyScore: 85,
-        legs: [],
-      );
 
   String _travelStyle(TripRequest r) => switch (r.travelStyle.name) {
         'couple' => 'COUPLE',

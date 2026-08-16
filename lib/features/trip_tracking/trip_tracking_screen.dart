@@ -89,8 +89,16 @@ class TripTrackingScreen extends ConsumerWidget {
                 child: _QuickAction(
                   icon: Icons.chat_outlined,
                   label: 'Guide',
-                  onTap: () => GuideContactSheet.show(
-                      context, trip.itinerary.recommendedGuide.guide),
+                  onTap: () {
+                    final g = trip.itinerary.recommendedGuide?.guide;
+                    if (g == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('No guide on this trip yet.')),
+                      );
+                      return;
+                    }
+                    GuideContactSheet.show(context, g);
+                  },
                 ),
               ),
               const SizedBox(width: 12),

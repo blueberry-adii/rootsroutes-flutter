@@ -7,6 +7,7 @@ import '../../core/services/notifications_controller.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/launchers.dart';
+import '../../core/widgets/network_error_retry.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/tag_chip.dart';
@@ -57,22 +58,21 @@ class SafetyCenterScreen extends ConsumerWidget {
               hasTrip: trip != null,
               destination:
                   trip?.request.destination ?? 'No active trip',
-              guide: trip?.itinerary.recommendedGuide.guide.name,
+              guide: trip?.itinerary.recommendedGuide?.guide.name,
             ),
             const SizedBox(height: 20),
             _ActionsGrid(trip: trip),
             const SizedBox(height: 24),
             const SectionHeader(
               title: 'Safety zones near you',
-              subtitle: 'Live from backend when connected; else demo data.',
+              subtitle: 'Live from backend.',
             ),
             zones.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(child: CircularProgressIndicator()),
+              loading: () => const NetworkLoading(compact: true),
+              error: (_, _) => NetworkErrorRetry(
+                compact: true,
+                onRetry: () => ref.invalidate(_safetyZonesProvider),
               ),
-              error: (_, _) => Text('Couldn\'t load zones.',
-                  style: TextStyle(color: rr.textMuted)),
               data: (list) => Column(
                 children: list
                     .map((z) => Padding(
@@ -85,12 +85,11 @@ class SafetyCenterScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             const SectionHeader(title: 'Emergency contacts'),
             points.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(child: CircularProgressIndicator()),
+              loading: () => const NetworkLoading(compact: true),
+              error: (_, _) => NetworkErrorRetry(
+                compact: true,
+                onRetry: () => ref.invalidate(_emergencyPointsProvider),
               ),
-              error: (_, _) => Text('Couldn\'t load contacts.',
-                  style: TextStyle(color: rr.textMuted)),
               data: (list) => Column(
                 children: list
                     .map((p) => Padding(

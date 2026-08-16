@@ -1,22 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/services/event_logger.dart';
+import '../../core/services/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/network_error_retry.dart';
 import '../../core/widgets/network_image_box.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/save_button.dart';
 import '../../core/widgets/tag_chip.dart';
-import '../../data/mock/mock_experiences.dart';
 import '../../data/models/experience.dart';
 import '../../data/models/saved_place.dart';
 
-class ExperiencesScreen extends StatefulWidget {
+/// Live-backed experiences list. The backend guarantees a non-empty
+/// response (mock corpus fills in when the DB is bare), so this screen
+/// always renders content.
+final _experiencesListProvider =
+    FutureProvider.family<List<LocalExperience>, String?>((ref, category) {
+  return ref.watch(experiencesRepoProvider).list(category: category);
+});
+
+class ExperiencesScreen extends ConsumerStatefulWidget {
   const ExperiencesScreen({super.key});
   @override
-  State<ExperiencesScreen> createState() => _ExperiencesScreenState();
+  ConsumerState<ExperiencesScreen> createState() => _ExperiencesScreenState();
 }
 
-class _ExperiencesScreenState extends State<ExperiencesScreen> {
+class _ExperiencesScreenState extends ConsumerState<ExperiencesScreen> {
   String _selectedCategory = 'All';
 
   static const _categories = [
@@ -29,16 +40,28 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
     'Local Markets',
     'Traditional Activities',
     'Nature Experiences',
+    'Adventure Sports',
+    'Wellness',
+    'Culture',
+    'Heritage',
+    'Performing Arts',
+    'Food',
+    'Adventure',
   ];
 
-  List<LocalExperience> get _filtered => _selectedCategory == 'All'
-      ? MockExperiences.all
-      : MockExperiences.all
-          .where((e) => e.category == _selectedCategory)
-          .toList();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(eventLoggerProvider).log('experiences_opened');
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final category = _selectedCategory == 'All' ? null : _selectedCategory;
+    final async = ref.watch(_experiencesListProvider(category));
+
     return Scaffold(
       appBar: AppBar(title: const Text('Experience Varkala like a local')),
       body: Column(
@@ -58,7 +81,12 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
                   child: ChoiceChip(
                     label: Text(c),
                     selected: sel,
-                    onSelected: (_) => setState(() => _selectedCategory = c),
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = c);
+                      ref
+                          .read(eventLoggerProvider)
+                          .log('experiences_filter', payload: {'category': c});
+                    },
                     selectedColor: AppColors.primarySoft,
                     labelStyle: TextStyle(
                         color:
@@ -70,11 +98,23 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
             ),
           ),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              itemCount: _filtered.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (_, i) => _ExperienceCard(exp: _filtered[i]),
+            child: async.when(
+              loading: () => const NetworkLoading(),
+              error: (_, _) => NetworkErrorRetry(
+                onRetry: () =>
+                    ref.invalidate(_experiencesListProvider(category)),
+              ),
+              data: (all) {
+                if (all.isEmpty) {
+                  return const Center(child: Text('No experiences yet.'));
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  itemCount: all.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (_, i) => _ExperienceCard(exp: all[i]),
+                );
+              },
             ),
           ),
         ],

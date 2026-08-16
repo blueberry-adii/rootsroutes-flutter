@@ -1,75 +1,82 @@
 import '../../data/models/trip.dart';
 import '../api/api_client.dart';
 import '../api/api_dtos.dart';
+import '../api/api_exception.dart';
 import '../api/safe_parse.dart';
-import '../mock/mock_guides.dart';
 import '../models/availability_slot.dart';
 import '../models/guide.dart';
 import '../models/guide_request.dart';
 
+/// Backend-only guides repository.
+///
+/// Every read throws [ApiException] on network / server failure; screens
+/// catch this via FutureProvider.error and render [NetworkErrorRetry].
+/// Nothing here silently substitutes local mock data.
 class GuidesRepository {
-  final ApiClient? api;
-  final bool live;
+  final ApiClient _api;
 
-  const GuidesRepository({this.api, this.live = false});
+  const GuidesRepository({required ApiClient api}) : _api = api;
+  // The initializing-formal lint prefers `this._api` — but keeping the
+  // named param public here makes the provider registration site cleaner.
+  // ignore_for_file: prefer_initializing_formals
 
   Future<List<LocalGuide>> list({
     String? location,
     String? language,
     String? gender,
     bool? verified,
+    bool? womenOnly,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return MockGuides.all;
-    try {
-      final r = await api.getList('/guides', query: {
-        'location': ?location,
-        'language': ?language,
-        'gender': ?gender,
-        'verified': ?verified?.toString(),
-        'limit': 20,
-      });
-      final parsed =
-          safeParseList(r.data, ApiDtos.parseGuide, tag: 'guides');
-      return parsed.isEmpty ? MockGuides.all : parsed;
-    } catch (_) {
-      return MockGuides.all;
-    }
+    final r = await _api.getList('/guides', query: {
+      'location': ?location,
+      'language': ?language,
+      'gender': ?gender,
+      'verified': ?verified?.toString(),
+      'womenOnly': ?womenOnly?.toString(),
+      'limit': 40,
+    });
+    return safeParseList(r.data, ApiDtos.parseGuide, tag: 'guides');
   }
 
   Future<LocalGuide?> byId(String id) async {
-    final api = this.api;
-    if (!live || api == null) {
-      try {
-        return MockGuides.byId(id);
-      } catch (_) {
-        return null;
-      }
+    final data = await _api.getData('/guides/$id');
+    if (data is! Map<String, dynamic>) {
+      throw const ApiException(
+        code: 'MALFORMED_RESPONSE',
+        message: 'Guide response was not an object.',
+      );
     }
-    try {
-      final data = await api.getData('/guides/$id');
-      if (data is! Map<String, dynamic>) return null;
-      return ApiDtos.parseGuide(data);
-    } catch (_) {
-      return null;
-    }
+    return ApiDtos.parseGuide(data);
   }
 
   Future<List<GuideMatch>> recommended(TripRequest request) async {
-    final api = this.api;
-    if (!live || api == null) return _mockRank(request);
-    try {
-      final data = await api.getData('/guides/recommended');
-      final map =
-          data is Map<String, dynamic> ? data : const <String, dynamic>{};
-      final raw = map['guides'];
-      final list = raw is List ? raw : const [];
-      final parsed =
-          safeParseList(list, ApiDtos.parseGuideMatch, tag: 'guide_matches');
-      return parsed.isEmpty ? _mockRank(request) : parsed;
-    } catch (_) {
-      return _mockRank(request);
-    }
+    final data = await _api.getData('/guides/recommended');
+    final map =
+        data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    final raw = map['guides'];
+    final list = raw is List ? raw : const [];
+    return safeParseList(list, ApiDtos.parseGuideMatch, tag: 'guide_matches');
+  }
+
+  /// POST /guides/aadhar/submit. Throws on failure so the caller can show
+  /// a proper error message.
+  Future<void> submitAadhar(String aadharNumber, {String? idProofUrl}) async {
+    await _api.post('/guides/aadhar/submit', body: {
+      'aadharNumber': aadharNumber,
+      'idProofUrl': ?idProofUrl,
+    });
+  }
+
+  /// GET /guides/aadhar/status.
+  Future<AadharStatus?> aadharStatus() async {
+    final data = await _api.getData('/guides/aadhar/status');
+    if (data is! Map<String, dynamic>) return null;
+    return AadharStatus(
+      aadharMasked: data['aadharNumber'] as String?,
+      verificationStatus:
+          (data['aadharVerificationStatus'] as String?) ?? 'PENDING',
+      verifiedAt: DateTime.tryParse(data['aadharVerifiedAt'] as String? ?? ''),
+    );
   }
 
   Future<void> submitRequest({
@@ -78,57 +85,28 @@ class GuidesRepository {
     String? message,
     String? tripId,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return;
-    try {
-      await api.post('/guide-requests', body: {
-        'guideId': guideId,
-        'requestedDate': date.toIso8601String(),
-        'message': ?message,
-        'tripId': ?tripId,
-      });
-    } catch (_) {
-      // Silent — the notification the app already emits makes success
-      // vs. failure ambiguous; a friendly-error surface is at the caller.
-    }
+    await _api.post('/guide-requests', body: {
+      'guideId': guideId,
+      'requestedDate': date.toIso8601String(),
+      'message': ?message,
+      'tripId': ?tripId,
+    });
   }
 
-  /// `GET /guide-requests/received` — incoming requests for the signed-in
-  /// guide, most recent first. Empty on any failure.
+  /// GET /guide-requests/received.
   Future<List<GuideRequest>> receivedRequests() async {
-    final api = this.api;
-    if (!live || api == null) return const [];
-    try {
-      final r = await api.getList('/guide-requests/received');
-      return safeParseList(r.data, _parseGuideRequest,
-          tag: 'received_requests');
-    } catch (_) {
-      return const [];
-    }
+    final r = await _api.getList('/guide-requests/received');
+    return safeParseList(r.data, _parseGuideRequest, tag: 'received_requests');
   }
 
-  /// `POST /guide-requests/:id/accept`.
-  Future<bool> acceptRequest(String id) async {
-    final api = this.api;
-    if (!live || api == null) return false;
-    try {
-      await api.post('/guide-requests/$id/accept');
-      return true;
-    } catch (_) {
-      return false;
-    }
+  /// POST /guide-requests/:id/accept.
+  Future<void> acceptRequest(String id) async {
+    await _api.post('/guide-requests/$id/accept');
   }
 
-  /// `POST /guide-requests/:id/reject`.
-  Future<bool> rejectRequest(String id) async {
-    final api = this.api;
-    if (!live || api == null) return false;
-    try {
-      await api.post('/guide-requests/$id/reject');
-      return true;
-    } catch (_) {
-      return false;
-    }
+  /// POST /guide-requests/:id/reject.
+  Future<void> rejectRequest(String id) async {
+    await _api.post('/guide-requests/$id/reject');
   }
 
   GuideRequest _parseGuideRequest(Map<String, dynamic> m) {
@@ -154,50 +132,34 @@ class GuidesRepository {
     );
   }
 
-  /// `GET /guides/availability` — current availability window list for the
-  /// signed-in guide. Empty on failure.
+  /// GET /guides/availability.
   Future<List<AvailabilitySlot>> listAvailability() async {
-    final api = this.api;
-    if (!live || api == null) return const [];
-    try {
-      final r = await api.getList('/guides/availability');
-      return safeParseList(r.data, _parseSlot, tag: 'availability');
-    } catch (_) {
-      return const [];
-    }
+    final r = await _api.getList('/guides/availability');
+    return safeParseList(r.data, _parseSlot, tag: 'availability');
   }
 
-  /// `POST /guides/availability` — create a slot. Returns the server-issued
-  /// row, or null on failure/offline.
-  Future<AvailabilitySlot?> createAvailability({
+  /// POST /guides/availability.
+  Future<AvailabilitySlot> createAvailability({
     required DateTime startsAt,
     required DateTime endsAt,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return null;
-    try {
-      final data = await api.post('/guides/availability', body: {
-        'startsAt': startsAt.toIso8601String(),
-        'endsAt': endsAt.toIso8601String(),
-        'isAvailable': true,
-      });
-      if (data is! Map<String, dynamic>) return null;
-      return _parseSlot(data);
-    } catch (_) {
-      return null;
+    final data = await _api.post('/guides/availability', body: {
+      'startsAt': startsAt.toIso8601String(),
+      'endsAt': endsAt.toIso8601String(),
+      'isAvailable': true,
+    });
+    if (data is! Map<String, dynamic>) {
+      throw const ApiException(
+        code: 'MALFORMED_RESPONSE',
+        message: 'Availability response was not an object.',
+      );
     }
+    return _parseSlot(data);
   }
 
-  /// `DELETE /guides/availability/:id`.
-  Future<bool> deleteAvailability(String id) async {
-    final api = this.api;
-    if (!live || api == null) return false;
-    try {
-      await api.delete('/guides/availability/$id');
-      return true;
-    } catch (_) {
-      return false;
-    }
+  /// DELETE /guides/availability/:id.
+  Future<void> deleteAvailability(String id) async {
+    await _api.delete('/guides/availability/$id');
   }
 
   AvailabilitySlot _parseSlot(Map<String, dynamic> m) => AvailabilitySlot(
@@ -209,46 +171,37 @@ class GuidesRepository {
         isAvailable: (m['isAvailable'] as bool?) ?? true,
       );
 
-  /// `GET /guides/me/stats` — earnings, request counts, rating aggregates
-  /// for the signed-in guide. Returns null when offline OR on parse error.
+  /// GET /guides/me/stats.
   Future<GuideStats?> myStats() async {
-    final api = this.api;
-    if (!live || api == null) return null;
-    try {
-      final data = await api.getData('/guides/me/stats');
-      if (data is! Map<String, dynamic>) return null;
-      return GuideStats(
-        earningsThisMonthInr:
-            ((data['earningsThisMonthInr'] as num?) ?? 0).round(),
-        earningsAllTimeInr:
-            ((data['earningsAllTimeInr'] as num?) ?? 0).round(),
-        incomingRequests: ((data['incomingRequestsCount'] as num?) ?? 0).toInt(),
-        acceptedRequests: ((data['acceptedRequestsCount'] as num?) ?? 0).toInt(),
-        averageRating: ((data['averageRating'] as num?) ?? 0).toDouble(),
-        totalReviews: ((data['totalReviews'] as num?) ?? 0).toInt(),
-      );
-    } catch (_) {
-      return null;
-    }
+    final data = await _api.getData('/guides/me/stats');
+    if (data is! Map<String, dynamic>) return null;
+    return GuideStats(
+      earningsThisMonthInr:
+          ((data['earningsThisMonthInr'] as num?) ?? 0).round(),
+      earningsAllTimeInr:
+          ((data['earningsAllTimeInr'] as num?) ?? 0).round(),
+      incomingRequests:
+          ((data['incomingRequestsCount'] as num?) ?? 0).toInt(),
+      acceptedRequests:
+          ((data['acceptedRequestsCount'] as num?) ?? 0).toInt(),
+      averageRating: ((data['averageRating'] as num?) ?? 0).toDouble(),
+      totalReviews: ((data['totalReviews'] as num?) ?? 0).toInt(),
+    );
   }
+}
 
-  // Fallback ranking that mirrors what MockGuideMatchingService returns.
-  List<GuideMatch> _mockRank(TripRequest r) {
-    final reasons = <String>[];
-    return MockGuides.all
-        .map((g) => GuideMatch(
-              guide: g,
-              matchPercent: 90 - MockGuides.all.indexOf(g) * 3,
-              reasons: [
-                ...reasons,
-                if (g.isVerified) 'Verified',
-                if (g.languages.contains('English')) 'Speaks your language',
-                if (r.safety.preferWomenGuides && g.isWoman)
-                  'Woman guide (per your preference)',
-              ],
-            ))
-        .toList();
-  }
+/// Aadhar verification snapshot for the signed-in guide.
+class AadharStatus {
+  final String? aadharMasked;
+  final String verificationStatus; // PENDING | VERIFIED | REJECTED
+  final DateTime? verifiedAt;
+  const AadharStatus({
+    required this.aadharMasked,
+    required this.verificationStatus,
+    required this.verifiedAt,
+  });
+
+  bool get isVerified => verificationStatus == 'VERIFIED';
 }
 
 /// Guide dashboard stats.

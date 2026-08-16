@@ -1,52 +1,32 @@
 import '../../data/api/api_client.dart';
-import '../../data/api/api_exception.dart';
 import '../../data/models/route_option.dart';
-import '../../data/models/trip.dart';
-import 'mock_route_service.dart';
-import 'route_service.dart';
 
-/// Calls `POST /trips/:tripId/routes/rank` to fetch AI-ranked routes.
-/// Falls back to [MockRouteService] when the backend is unreachable OR when
-/// no trip id is available yet (initial plan preview before persistence).
-class HttpRouteService implements RouteService {
+/// Backend-only route service. Only trip-scoped route ranking is supported
+/// — pre-trip route options require a trip id which the backend expects.
+/// Callers must handle exceptions and render a retry state.
+class HttpRouteService {
   final ApiClient _api;
-  final RouteService _fallback;
 
-  HttpRouteService(this._api, {RouteService? fallback})
-      : _fallback = fallback ?? MockRouteService();
+  const HttpRouteService(this._api);
 
-  @override
-  Future<List<RouteOption>> fetchRoutes(TripRequest request) async {
-    // Route ranking is trip-scoped on the backend, but the client asks for
-    // options before it has a persisted trip id. Fall back to the mock in
-    // that case so the planner UI still works.
-    return _fallback.fetchRoutes(request);
-  }
-
-  /// Called after a trip is created — hits the real endpoint with the
-  /// server-issued trip id.
+  /// Called after a trip is created — hits POST /trips/:id/routes/rank
+  /// with the server-issued trip id. Throws on network / server failure.
   Future<List<RouteOption>> rankForTrip({
     required String tripId,
     required String preference,
   }) async {
-    try {
-      final data = await _api.post(
-        '/trips/$tripId/routes/rank',
-        body: {'preference': preference},
-      );
-      final map = data as Map<String, dynamic>?;
-      if (map == null) return const [];
-      final primary = map['primary'] as Map<String, dynamic>?;
-      final alternatives = (map['alternatives'] as List?) ?? const [];
-      return [
-        if (primary != null) _parseRoute(primary),
-        ...alternatives
-            .whereType<Map<String, dynamic>>()
-            .map(_parseRoute),
-      ];
-    } on ApiException {
-      return const [];
-    }
+    final data = await _api.post(
+      '/trips/$tripId/routes/rank',
+      body: {'preference': preference},
+    );
+    final map = data as Map<String, dynamic>?;
+    if (map == null) return const [];
+    final primary = map['primary'] as Map<String, dynamic>?;
+    final alternatives = (map['alternatives'] as List?) ?? const [];
+    return [
+      if (primary != null) _parseRoute(primary),
+      ...alternatives.whereType<Map<String, dynamic>>().map(_parseRoute),
+    ];
   }
 
   RouteOption _parseRoute(Map<String, dynamic> m) {

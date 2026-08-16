@@ -1,26 +1,58 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/services/event_logger.dart';
+import '../../core/services/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/network_error_retry.dart';
 import '../../core/widgets/network_image_box.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/save_button.dart';
 import '../../core/widgets/tag_chip.dart';
-import '../../data/mock/mock_stays.dart';
 import '../../data/models/accommodation.dart';
 import '../../data/models/saved_place.dart';
 
-class StaysScreen extends StatelessWidget {
+final _staysListProvider = FutureProvider<List<Accommodation>>((ref) {
+  return ref.watch(staysRepoProvider).list();
+});
+
+class StaysScreen extends ConsumerStatefulWidget {
   const StaysScreen({super.key});
   @override
+  ConsumerState<StaysScreen> createState() => _StaysScreenState();
+}
+
+class _StaysScreenState extends ConsumerState<StaysScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(eventLoggerProvider).log('stays_opened');
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final async = ref.watch(_staysListProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Stays in Varkala')),
-      body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        itemCount: MockStays.all.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (_, i) => _StayCard(stay: MockStays.all[i]),
+      body: async.when(
+        loading: () => const NetworkLoading(label: 'Fetching stays…'),
+        error: (_, _) => NetworkErrorRetry(
+          onRetry: () => ref.invalidate(_staysListProvider),
+        ),
+        data: (stays) {
+          if (stays.isEmpty) {
+            return const Center(child: Text('No stays yet.'));
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            itemCount: stays.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (_, i) => _StayCard(stay: stays[i]),
+          );
+        },
       ),
     );
   }

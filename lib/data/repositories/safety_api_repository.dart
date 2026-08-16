@@ -135,6 +135,26 @@ class SafetyApiRepository {
     }
   }
 
+  /// `POST /safety/checkin` — hourly safety pulse. Server creates a SAFETY
+  /// notification with a snapshot of nearby risk + closest help. Returns
+  /// true on success.
+  Future<bool> hourlyCheckin({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final api = this.api;
+    if (!live || api == null) return false;
+    try {
+      await api.post('/safety/checkin', body: {
+        'latitude': latitude,
+        'longitude': longitude,
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// `POST /users/me/push-tokens` — registers an FCM/APNs token so the
   /// backend can push notifications to this device.
   Future<bool> registerPushToken({

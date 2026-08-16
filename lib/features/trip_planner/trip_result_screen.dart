@@ -364,6 +364,22 @@ class _RouteCard extends StatelessWidget {
     final r = trip.itinerary.primaryRoute;
     final scheme = Theme.of(context).colorScheme;
     final rr = context.rr;
+    if (r == null) {
+      return RRCard(
+        onTap: () => context.push(AppRoutes.routes, extra: trip),
+        child: Row(
+          children: [
+            Icon(Icons.route_outlined, color: rr.textMuted),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text('Open route options',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            Icon(Icons.chevron_right, color: rr.textMuted),
+          ],
+        ),
+      );
+    }
     return RRCard(
       onTap: () => context.push(AppRoutes.routes, extra: trip),
       child: Column(
@@ -451,6 +467,24 @@ class _StayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = trip.itinerary.recommendedStay;
+    if (s == null) {
+      return RRCard(
+        onTap: () => context.push(AppRoutes.stays),
+        child: Row(
+          children: [
+            const Icon(Icons.hotel_outlined,
+                color: AppColors.textSecondary),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text('Browse stays',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            const Icon(Icons.chevron_right,
+                color: AppColors.textSecondary),
+          ],
+        ),
+      );
+    }
     return RRCard(
       padding: EdgeInsets.zero,
       onTap: () => context.push(AppRoutes.stays),
@@ -526,6 +560,24 @@ class _GuideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = trip.itinerary.recommendedGuide;
+    if (m == null) {
+      return RRCard(
+        onTap: () => context.push(AppRoutes.guidesTab),
+        child: Row(
+          children: [
+            const Icon(Icons.handshake_outlined,
+                color: AppColors.textSecondary),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text('Browse local guides',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            const Icon(Icons.chevron_right,
+                color: AppColors.textSecondary),
+          ],
+        ),
+      );
+    }
     final g = m.guide;
     return RRCard(
       padding: EdgeInsets.zero,
@@ -647,12 +699,15 @@ String _formatShareText(Trip trip) {
     ..writeln('Estimated: ${formatInr(it.estimatedBudgetInr)}')
     ..writeln(
         'Route score ${it.routeScore}/100 · Safety ${it.safetyIndicator.label} · Roots ${it.rootsScore}/100')
-    ..writeln('')
-    ..writeln('Guide: ${it.recommendedGuide.guide.name} '
-        '(${it.recommendedGuide.matchPercent}% match)')
-    ..writeln('Stay: ${it.recommendedStay.name}')
-    ..writeln('')
-    ..writeln('Highlights:');
+    ..writeln('');
+  final g = it.recommendedGuide;
+  if (g != null) {
+    buf.writeln('Guide: ${g.guide.name} (${g.matchPercent}% match)');
+  }
+  final s = it.recommendedStay;
+  if (s != null) buf.writeln('Stay: ${s.name}');
+  buf.writeln('');
+  buf.writeln('Highlights:');
   for (final p in it.recommendedPlaces.take(5)) {
     buf.writeln('  • ${p.name} — ${p.bestTime}');
   }

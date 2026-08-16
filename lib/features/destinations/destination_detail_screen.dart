@@ -6,6 +6,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/network_error_retry.dart';
 import '../../core/widgets/network_image_box.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/rr_card.dart';
@@ -131,12 +132,12 @@ class DestinationDetailScreen extends ConsumerWidget {
                       orElse: () => null),
                 ),
                 places.when(
-                  loading: () => const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 20),
-                    child: Center(child: CircularProgressIndicator()),
+                  loading: () => const NetworkLoading(compact: true),
+                  error: (_, _) => NetworkErrorRetry(
+                    compact: true,
+                    onRetry: () =>
+                        ref.invalidate(_placesProvider(destination.id)),
                   ),
-                  error: (_, _) => Text('Couldn\'t load places.',
-                      style: TextStyle(color: rr.textMuted)),
                   data: (list) {
                     if (list.isEmpty) {
                       return Text('No places listed yet.',

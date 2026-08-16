@@ -106,6 +106,7 @@ class _Tile extends ConsumerWidget {
       AppNotificationCategory.trip => (Icons.route, scheme.primary),
       AppNotificationCategory.guide => (Icons.handshake_outlined, rr.roots),
       AppNotificationCategory.safety => (Icons.shield_outlined, rr.risk),
+      AppNotificationCategory.message => (Icons.chat_bubble_outline, rr.ocean),
       AppNotificationCategory.system => (Icons.info_outline, rr.ocean),
     };
     return InkWell(

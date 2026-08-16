@@ -111,7 +111,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
   @override
   Widget build(BuildContext context) {
     final trip = ref.watch(activeTripProvider);
-    final guide = trip?.itinerary.recommendedGuide.guide;
+    final guide = trip?.itinerary.recommendedGuide?.guide;
     final rr = context.rr;
     return Scaffold(
       appBar: AppBar(

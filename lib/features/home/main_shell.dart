@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/routing/app_router.dart';
+import '../../core/services/event_logger.dart';
 import '../../core/services/notifications_controller.dart';
 import '../../core/services/providers.dart';
+import '../../core/services/safety_checkin_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/api_mode_banner.dart';
+import '../../core/widgets/network_error_retry.dart';
 import '../../core/widgets/network_image_box.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/rr_card.dart';
@@ -15,32 +20,69 @@ import '../notifications/notifications_sheet.dart';
 import '../../core/widgets/safety_pill.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/tag_chip.dart';
-import '../../data/mock/mock_experiences.dart';
-import '../../data/mock/mock_guides.dart';
-import '../../data/mock/mock_stays.dart';
+import '../../data/models/accommodation.dart';
 import '../../data/models/destination.dart';
+import '../../data/models/experience.dart';
+import '../../data/models/guide.dart';
 import '../../data/models/itinerary.dart';
 
 /// Persistent bottom-navigation shell driven by StatefulShellRoute so each
 /// tab keeps its Navigator, scroll position and widget state.
-class MainShell extends StatelessWidget {
+///
+/// Also owns the hourly [SafetyCheckInScheduler] lifetime — starts it on
+/// mount, stops on dispose, so a signed-in user gets a safety notification
+/// every hour they're using the app.
+class MainShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
   const MainShell({super.key, required this.navigationShell});
 
+  @override
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(safetyCheckInSchedulerProvider).start();
+    });
+  }
+
+  @override
+  void dispose() {
+    ref.read(safetyCheckInSchedulerProvider).stop();
+    // Best-effort flush of buffered events before the shell tears down.
+    unawaited(ref.read(eventLoggerProvider).flush());
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      unawaited(ref.read(eventLoggerProvider).flush());
+    }
+  }
+
   void _goBranch(int index) {
-    navigationShell.goBranch(
+    widget.navigationShell.goBranch(
       index,
       // Tapping the current tab jumps back to its root.
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: index == widget.navigationShell.currentIndex,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
+      body: widget.navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
+        selectedIndex: widget.navigationShell.currentIndex,
         onDestinationSelected: _goBranch,
         animationDuration: const Duration(milliseconds: 300),
         destinations: const [
@@ -208,6 +250,16 @@ class _TopBar extends ConsumerWidget {
         ),
         const ApiModeBanner(),
         const SizedBox(width: 8),
+        IconButton(
+          tooltip: 'Messages',
+          onPressed: () => context.push(AppRoutes.messages),
+          icon: const Icon(Icons.chat_bubble_outline),
+          style: IconButton.styleFrom(
+            backgroundColor: scheme.surface,
+            shape: CircleBorder(side: BorderSide(color: rr.divider)),
+          ),
+        ),
+        const SizedBox(width: 8),
         Stack(
           clipBehavior: Clip.none,
           children: [
@@ -337,19 +389,28 @@ final _homeDestinationsProvider = FutureProvider<List<Destination>>((ref) {
   return ref.watch(destinationsRepoProvider).list();
 });
 
+final _homeGuidesProvider = FutureProvider<List<LocalGuide>>((ref) {
+  return ref.watch(guidesRepoProvider).list();
+});
+
+final _homeExperiencesProvider = FutureProvider<List<LocalExperience>>((ref) {
+  return ref.watch(experiencesRepoProvider).list();
+});
+
+final _homeStaysProvider = FutureProvider<List<Accommodation>>((ref) {
+  return ref.watch(staysRepoProvider).list();
+});
+
 class _DestinationsStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(_homeDestinationsProvider);
     return async.when(
-      loading: () => const Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+      loading: () => const NetworkLoading(compact: true),
+      error: (_, _) => NetworkErrorRetry(
+        compact: true,
+        onRetry: () => ref.invalidate(_homeDestinationsProvider),
       ),
-      error: (_, _) => const _NoTripsCard(),
       data: (list) {
         if (list.isEmpty) return const _NoTripsCard();
         return ListView.separated(
@@ -553,51 +614,94 @@ class _ActiveTripCard extends StatelessWidget {
   }
 }
 
-class _LocalGrid extends StatelessWidget {
+/// Home "Explore like a local" tile. Pulls one guide, one experience and one
+/// stay from the backend. Loading spinner while fetching, retry card on
+/// network failure.
+class _LocalGrid extends ConsumerWidget {
   const _LocalGrid();
+
   @override
-  Widget build(BuildContext context) {
-    final guide = MockGuides.all.first;
-    final experience = MockExperiences.all[2];
-    final stay = MockStays.all.first;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final guidesAsync = ref.watch(_homeGuidesProvider);
+    final experiencesAsync = ref.watch(_homeExperiencesProvider);
+    final staysAsync = ref.watch(_homeStaysProvider);
+
+    // If any one is still loading, show the compact loader — cheaper than
+    // three separate spinners.
+    if (guidesAsync.isLoading ||
+        experiencesAsync.isLoading ||
+        staysAsync.isLoading) {
+      return const NetworkLoading(compact: true);
+    }
+    if (guidesAsync.hasError ||
+        experiencesAsync.hasError ||
+        staysAsync.hasError) {
+      return NetworkErrorRetry(
+        compact: true,
+        onRetry: () {
+          ref.invalidate(_homeGuidesProvider);
+          ref.invalidate(_homeExperiencesProvider);
+          ref.invalidate(_homeStaysProvider);
+        },
+      );
+    }
+
+    final guides = guidesAsync.value ?? const [];
+    final experiences = experiencesAsync.value ?? const [];
+    final stays = staysAsync.value ?? const [];
+
+    if (guides.isEmpty && experiences.isEmpty && stays.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final guide = guides.isNotEmpty ? guides.first : null;
+    final experience =
+        experiences.length > 2 ? experiences[2] : experiences.isNotEmpty ? experiences.first : null;
+    final stay = stays.isNotEmpty ? stays.first : null;
+
     return Column(
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: _MiniCard(
-                title: guide.name,
-                subtitle:
-                    'Local guide · ${guide.expertise.take(2).join(' · ')}',
-                imageUrl: guide.photoUrl,
-                badge: 'Guide',
-                onTap: () =>
-                    context.push(AppRoutes.guideDetail, extra: guide),
+            if (guide != null)
+              Expanded(
+                child: _MiniCard(
+                  title: guide.name,
+                  subtitle:
+                      'Local guide · ${guide.expertise.take(2).join(' · ')}',
+                  imageUrl: guide.photoUrl,
+                  badge: 'Guide',
+                  onTap: () =>
+                      context.push(AppRoutes.guideDetail, extra: guide),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _MiniCard(
-                title: experience.name,
-                subtitle: experience.category,
-                imageUrl: experience.imageUrl,
-                badge: 'Experience',
-                onTap: () => context.push(AppRoutes.experiences),
+            if (guide != null && experience != null)
+              const SizedBox(width: 12),
+            if (experience != null)
+              Expanded(
+                child: _MiniCard(
+                  title: experience.name,
+                  subtitle: experience.category,
+                  imageUrl: experience.imageUrl,
+                  badge: 'Experience',
+                  onTap: () => context.push(AppRoutes.experiences),
+                ),
               ),
-            ),
           ],
         ),
-        const SizedBox(height: 12),
-        _MiniCard(
-          title: stay.name,
-          subtitle:
-              '${stay.location} · ${formatInr(stay.pricePerNightInr)}/night',
-          imageUrl: stay.imageUrl,
-          badge: stay.isCommunity ? 'Community stay' : 'Stay',
-          onTap: () => context.push(AppRoutes.stays),
-          isWide: true,
-        ),
+        if (stay != null) ...[
+          const SizedBox(height: 12),
+          _MiniCard(
+            title: stay.name,
+            subtitle:
+                '${stay.location} · ${formatInr(stay.pricePerNightInr)}/night',
+            imageUrl: stay.imageUrl,
+            badge: stay.isCommunity ? 'Community stay' : 'Stay',
+            onTap: () => context.push(AppRoutes.stays),
+            isWide: true,
+          ),
+        ],
       ],
     );
   }

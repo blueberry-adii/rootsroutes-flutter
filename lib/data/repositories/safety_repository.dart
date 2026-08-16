@@ -1,93 +1,46 @@
 import '../api/api_client.dart';
 import '../api/api_dtos.dart';
 import '../api/safe_parse.dart';
-import '../mock/mock_safety.dart';
 import '../models/safety.dart';
 
-/// Reads safety zones + emergency points. Both fall back to the mock corpus
-/// on any failure — network, malformed JSON, wrong-type field, missing id.
+/// Backend-only safety repository. Throws on network / server failure so
+/// the calling screen can render a retry state.
 class SafetyRepository {
-  final ApiClient? api;
-  final bool live;
+  final ApiClient _api;
 
-  const SafetyRepository({this.api, this.live = false});
+  const SafetyRepository({required ApiClient api}) : _api = api;
+  // ignore_for_file: prefer_initializing_formals
 
-  Future<List<SafetyZone>> zones(
-      {String destinationId = 'dest_varkala'}) async {
-    final api = this.api;
-    if (!live || api == null) {
-      return MockSafety.zones
-          .where((z) => z.destinationId == destinationId)
-          .toList();
-    }
-    try {
-      final r = await api.getList('/safety/zones');
-      final parsed = safeParseList(r.data, ApiDtos.parseSafetyZone,
-          tag: 'safety_zones');
-      return parsed.isEmpty
-          ? MockSafety.zones
-              .where((z) => z.destinationId == destinationId)
-              .toList()
-          : parsed;
-    } catch (_) {
-      return MockSafety.zones
-          .where((z) => z.destinationId == destinationId)
-          .toList();
-    }
+  Future<List<SafetyZone>> zones({String destinationId = 'dest_varkala'}) async {
+    final r = await _api.getList('/safety/zones');
+    return safeParseList(r.data, ApiDtos.parseSafetyZone, tag: 'safety_zones');
   }
 
   Future<List<EmergencyPoint>> emergencyPoints({
     String destinationId = 'dest_varkala',
   }) async {
-    final api = this.api;
-    if (!live || api == null) {
-      return MockSafety.points
-          .where((p) =>
-              p.destinationId == destinationId ||
-              p.name.toLowerCase().contains('national'))
-          .toList();
-    }
-    try {
-      final r = await api.getList('/safety/emergency-points');
-      final parsed = safeParseList(r.data, ApiDtos.parseEmergencyPoint,
-          tag: 'emergency_points');
-      return parsed.isEmpty ? MockSafety.points.toList() : parsed;
-    } catch (_) {
-      return MockSafety.points.toList();
-    }
+    final r = await _api.getList('/safety/emergency-points');
+    return safeParseList(r.data, ApiDtos.parseEmergencyPoint,
+        tag: 'emergency_points');
   }
 
-  Future<({List<EmergencyPoint> emergency, List<SafetyZone> zones})>
-      nearby({
+  Future<({List<EmergencyPoint> emergency, List<SafetyZone> zones})> nearby({
     required double lat,
     required double lng,
     double radiusKm = 10,
   }) async {
-    final api = this.api;
-    if (!live || api == null) {
-      return (
-        emergency: MockSafety.points.toList(),
-        zones: MockSafety.zones.toList(),
-      );
-    }
-    try {
-      final data = await api.getData('/safety/nearby', query: {
-        'latitude': lat.toString(),
-        'longitude': lng.toString(),
-        'radiusKm': radiusKm.toString(),
-      });
-      final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
-      final emergency = safeParseList(
-          _asList(map['emergencyPoints']), ApiDtos.parseEmergencyPoint);
-      final zones = safeParseList(
-          _asList(map['safetyZones']), ApiDtos.parseSafetyZone);
-      return (emergency: emergency, zones: zones);
-    } catch (_) {
-      return (
-        emergency: MockSafety.points.toList(),
-        zones: MockSafety.zones.toList(),
-      );
-    }
+    final data = await _api.getData('/safety/nearby', query: {
+      'latitude': lat.toString(),
+      'longitude': lng.toString(),
+      'radiusKm': radiusKm.toString(),
+    });
+    final map =
+        data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    final emergency = safeParseList(
+        _asList(map['emergencyPoints']), ApiDtos.parseEmergencyPoint);
+    final zones =
+        safeParseList(_asList(map['safetyZones']), ApiDtos.parseSafetyZone);
+    return (emergency: emergency, zones: zones);
   }
 
   List<dynamic> _asList(Object? v) {

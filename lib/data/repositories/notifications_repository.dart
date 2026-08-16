@@ -46,17 +46,21 @@ class NotificationsRepository {
   }
 
   AppNotification _parse(Map<String, dynamic> m) {
-    final category = switch ((m['category'] as String?)?.toUpperCase()) {
+    // Backend sends `type` (enum) and `message`. Older mock rows may still
+    // use `category`/`body` — accept both.
+    final raw = (m['type'] as String?) ?? (m['category'] as String?);
+    final category = switch (raw?.toUpperCase()) {
       'GUIDE' || 'GUIDE_REQUEST' => AppNotificationCategory.guide,
       'SAFETY' => AppNotificationCategory.safety,
       'TRIP' => AppNotificationCategory.trip,
+      'MESSAGE' => AppNotificationCategory.message,
       _ => AppNotificationCategory.system,
     };
     return AppNotification(
       id: m['id'] as String? ?? '',
       category: category,
       title: (m['title'] as String?) ?? 'Notification',
-      body: (m['body'] as String?) ?? '',
+      body: (m['message'] as String?) ?? (m['body'] as String?) ?? '',
       createdAt: DateTime.tryParse(m['createdAt'] as String? ?? '') ??
           DateTime.now(),
       read: (m['isRead'] as bool?) ?? m['readAt'] != null,

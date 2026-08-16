@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/routing/app_router.dart';
+import '../../core/services/event_logger.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/network_error_retry.dart';
 import '../../core/widgets/network_image_box.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/section_header.dart';
@@ -18,13 +20,28 @@ class GuidesScreen extends ConsumerStatefulWidget {
   ConsumerState<GuidesScreen> createState() => _GuidesScreenState();
 }
 
-final _guidesListProvider = FutureProvider<List<LocalGuide>>((ref) {
-  return ref.watch(guidesRepoProvider).list();
+/// Query params passed to the guides repo — filters live here so the
+/// FutureProvider re-fetches when the user toggles a filter.
+class _GuidesQuery {
+  final bool womenOnly;
+  const _GuidesQuery({this.womenOnly = false});
+
+  @override
+  bool operator ==(Object other) =>
+      other is _GuidesQuery && other.womenOnly == womenOnly;
+  @override
+  int get hashCode => womenOnly.hashCode;
+}
+
+final _guidesListProvider =
+    FutureProvider.family<List<LocalGuide>, _GuidesQuery>((ref, q) {
+  return ref.watch(guidesRepoProvider).list(womenOnly: q.womenOnly ? true : null);
 });
 
 class _GuidesScreenState extends ConsumerState<GuidesScreen> {
   String _query = '';
   final Set<String> _selectedTags = {};
+  bool? _womenOnly;
 
   List<LocalGuide> _filter(List<LocalGuide> all) {
     return all.where((g) {
@@ -50,7 +67,11 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
       'Beach', 'Food', 'Culture', 'Nature', 'Adventure',
       'Spirituality', 'Photography', 'History', 'Local experiences',
     ];
-    final async = ref.watch(_guidesListProvider);
+    // Default the women-only toggle to ON when the tourist's safety
+    // preferences say so — they don't need to opt in a second time.
+    final prefs = ref.watch(touristPreferencesProvider);
+    final womenOnly = _womenOnly ?? prefs.safety.preferWomenGuides;
+    final async = ref.watch(_guidesListProvider(_GuidesQuery(womenOnly: womenOnly)));
     final all = async.maybeWhen(data: (v) => v, orElse: () => const <LocalGuide>[]);
     final filtered = _filter(all);
     return SafeArea(
@@ -72,6 +93,42 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: FilterChip(
+                  avatar: Icon(
+                    Icons.female,
+                    size: 16,
+                    color: womenOnly ? AppColors.primary : AppColors.textSecondary,
+                  ),
+                  label: const Text('Women guides only'),
+                  selected: womenOnly,
+                  onSelected: (v) {
+                    setState(() => _womenOnly = v);
+                    ref
+                        .read(eventLoggerProvider)
+                        .log('guides_women_only_toggled', payload: {'value': v});
+                  },
+                  selectedColor: AppColors.primarySoft,
+                  labelStyle: TextStyle(
+                    color: womenOnly ? AppColors.primary : AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              if (prefs.safety.preferWomenGuides) ...[
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: 'On by default — your safety preferences.',
+                  child: Icon(Icons.info_outline,
+                      size: 16, color: context.rr.textMuted),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
           SizedBox(
             height: 36,
             child: ListView.separated(
@@ -99,23 +156,43 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
           ),
           const SizedBox(height: 20),
           SectionHeader(
-              title: async.isLoading
-                  ? 'Loading guides…'
-                  : '${filtered.length} guides available'),
-          if (async.isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else
-            ...filtered.map((g) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _GuideTile(
-                    guide: g,
-                    onTap: () =>
-                        context.push(AppRoutes.guideDetail, extra: g),
+              title: async.when(
+            loading: () => 'Loading guides…',
+            error: (_, _) => 'Guides unavailable',
+            data: (_) => '${filtered.length} guides available',
+          )),
+          async.when(
+            loading: () => const NetworkLoading(),
+            error: (_, _) => NetworkErrorRetry(
+              onRetry: () => ref.invalidate(
+                  _guidesListProvider(_GuidesQuery(womenOnly: womenOnly))),
+            ),
+            data: (_) => Column(
+              children: [
+                for (final g in filtered)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _GuideTile(
+                      guide: g,
+                      onTap: () {
+                        ref.read(eventLoggerProvider).log('guide_viewed',
+                            payload: {'id': g.id, 'name': g.name});
+                        context.push(AppRoutes.guideDetail, extra: g);
+                      },
+                    ),
                   ),
-                )),
+                if (filtered.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      'No guides match those filters.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: context.rr.textSecondary),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

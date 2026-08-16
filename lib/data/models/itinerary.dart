@@ -146,9 +146,11 @@ class GeneratedItinerary {
   final List<ItineraryDay> days;
   final List<PlaceOfInterest> recommendedPlaces;
   final List<LocalExperience> recommendedExperiences;
-  final Accommodation recommendedStay;
-  final GuideMatch recommendedGuide;
-  final RouteOption primaryRoute;
+  // Nullable — populated when the backend planner supplies them, absent
+  // when parsing a stored trip summary. UI must degrade gracefully.
+  final Accommodation? recommendedStay;
+  final GuideMatch? recommendedGuide;
+  final RouteOption? primaryRoute;
   final List<RouteOption> alternativeRoutes;
   final List<String> explanations;
 
@@ -164,13 +166,13 @@ class GeneratedItinerary {
     required this.safetyIndicator,
     required this.rootsScore,
     required this.days,
-    required this.recommendedPlaces,
-    required this.recommendedExperiences,
-    required this.recommendedStay,
-    required this.recommendedGuide,
-    required this.primaryRoute,
-    required this.alternativeRoutes,
-    required this.explanations,
+    this.recommendedPlaces = const [],
+    this.recommendedExperiences = const [],
+    this.recommendedStay,
+    this.recommendedGuide,
+    this.primaryRoute,
+    this.alternativeRoutes = const [],
+    this.explanations = const [],
   });
 
   int get durationDays => days.length;

@@ -6,6 +6,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/network_error_retry.dart';
 import '../../core/widgets/network_image_box.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/section_header.dart';
@@ -30,6 +31,11 @@ final _receivedRequestsProvider =
 final _availabilityProvider =
     FutureProvider<List<AvailabilitySlot>>((ref) {
   return ref.watch(guidesRepoProvider).listAvailability();
+});
+
+/// Aadhar verification status for the signed-in guide.
+final _aadharStatusProvider = FutureProvider<AadharStatus?>((ref) {
+  return ref.watch(guidesRepoProvider).aadharStatus();
 });
 
 /// Landing screen for a signed-in Local Guide.
@@ -66,38 +72,7 @@ class GuideDashboardScreen extends ConsumerWidget {
             style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 20),
-          RRCard(
-            color: scheme.primary,
-            border: Border.all(color: scheme.primary),
-            child: Row(
-              children: [
-                const Icon(Icons.verified_user_outlined, color: Colors.white),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Verification pending',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16)),
-                      SizedBox(height: 2),
-                      Text(
-                        'Submit ID + one community reference to become a verified guide.',
-                        style: TextStyle(color: Colors.white70, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                TagChip(
-                  label: 'Demo',
-                  background: Colors.white.withValues(alpha: 0.2),
-                  foreground: Colors.white,
-                ),
-              ],
-            ),
-          ),
+          const _AadharVerificationCard(),
           const SizedBox(height: 24),
           Consumer(builder: (context, ref, _) {
             final async = ref.watch(_guideStatsProvider);
@@ -130,20 +105,10 @@ class GuideDashboardScreen extends ConsumerWidget {
           Consumer(builder: (context, ref, _) {
             final async = ref.watch(_receivedRequestsProvider);
             return async.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              error: (_, _) => RRCard(
-                child: Row(
-                  children: [
-                    Icon(Icons.error_outline, color: rr.risk),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Text('Couldn\'t load requests. Pull to retry.'),
-                    ),
-                  ],
-                ),
+              loading: () => const NetworkLoading(compact: true),
+              error: (_, _) => NetworkErrorRetry(
+                compact: true,
+                onRetry: () => ref.invalidate(_receivedRequestsProvider),
               ),
               data: (list) {
                 if (list.isEmpty) {
@@ -170,25 +135,31 @@ class GuideDashboardScreen extends ConsumerWidget {
                         child: _RequestTile(
                           request: r,
                           onAccept: () async {
-                            final ok = await ref
-                                .read(guidesRepoProvider)
-                                .acceptRequest(r.id);
-                            if (!context.mounted) return;
-                            _snack(context,
-                                ok ? 'Accepted' : 'Couldn\'t accept.');
-                            if (ok) {
+                            try {
+                              await ref
+                                  .read(guidesRepoProvider)
+                                  .acceptRequest(r.id);
+                              if (!context.mounted) return;
+                              _snack(context, 'Accepted');
                               ref.invalidate(_receivedRequestsProvider);
+                            } catch (_) {
+                              if (!context.mounted) return;
+                              _snack(context,
+                                  "Couldn't accept — check your connection.");
                             }
                           },
                           onReject: () async {
-                            final ok = await ref
-                                .read(guidesRepoProvider)
-                                .rejectRequest(r.id);
-                            if (!context.mounted) return;
-                            _snack(context,
-                                ok ? 'Rejected' : 'Couldn\'t reject.');
-                            if (ok) {
+                            try {
+                              await ref
+                                  .read(guidesRepoProvider)
+                                  .rejectRequest(r.id);
+                              if (!context.mounted) return;
+                              _snack(context, 'Rejected');
                               ref.invalidate(_receivedRequestsProvider);
+                            } catch (_) {
+                              if (!context.mounted) return;
+                              _snack(context,
+                                  "Couldn't reject — check your connection.");
                             }
                           },
                         ),
@@ -224,13 +195,10 @@ class _AvailabilitySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         async.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-          error: (_, _) => RRCard(
-            child: Text('Couldn\'t load availability.',
-                style: TextStyle(color: rr.textMuted)),
+          loading: () => const NetworkLoading(compact: true),
+          error: (_, _) => NetworkErrorRetry(
+            compact: true,
+            onRetry: () => ref.invalidate(_availabilityProvider),
           ),
           data: (slots) {
             if (slots.isEmpty) {
@@ -275,10 +243,15 @@ class _AvailabilitySection extends ConsumerWidget {
 
   Future<void> _delete(
       BuildContext context, WidgetRef ref, AvailabilitySlot s) async {
-    final ok = await ref.read(guidesRepoProvider).deleteAvailability(s.id);
-    if (!context.mounted) return;
-    _snack(context, ok ? 'Slot removed.' : 'Couldn\'t remove slot.');
-    if (ok) ref.invalidate(_availabilityProvider);
+    try {
+      await ref.read(guidesRepoProvider).deleteAvailability(s.id);
+      if (!context.mounted) return;
+      _snack(context, 'Slot removed.');
+      ref.invalidate(_availabilityProvider);
+    } catch (_) {
+      if (!context.mounted) return;
+      _snack(context, "Couldn't remove slot — check your connection.");
+    }
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
@@ -301,13 +274,19 @@ class _AvailabilitySection extends ConsumerWidget {
     final endsAt = DateTime(range.end.year, range.end.month, range.end.day,
         endTime.hour, endTime.minute);
 
-    final created = await ref.read(guidesRepoProvider).createAvailability(
-          startsAt: startsAt,
-          endsAt: endsAt,
-        );
-    if (!context.mounted) return;
-    _snack(context, created != null ? 'Slot added.' : 'Couldn\'t add slot.');
-    if (created != null) ref.invalidate(_availabilityProvider);
+    try {
+      await ref.read(guidesRepoProvider).createAvailability(
+            startsAt: startsAt,
+            endsAt: endsAt,
+          );
+      if (!context.mounted) return;
+      _snack(context, 'Slot added.');
+      ref.invalidate(_availabilityProvider);
+      return;
+    } catch (_) {
+      if (!context.mounted) return;
+      _snack(context, "Couldn't add slot — check your connection.");
+    }
   }
 }
 
@@ -508,6 +487,187 @@ class _RequestTile extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Guide Aadhar verification card. Shows current status; opens a bottom-sheet
+/// form to submit a demo Aadhar number.
+class _AadharVerificationCard extends ConsumerWidget {
+  const _AadharVerificationCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final async = ref.watch(_aadharStatusProvider);
+    final status = async.maybeWhen<AadharStatus?>(
+        data: (v) => v, orElse: () => null);
+    final verified = status?.isVerified ?? false;
+
+    final headerColor = verified ? scheme.primary : scheme.tertiary;
+    final title = verified ? 'Aadhar verified' : 'Verify your Aadhar';
+    final subtitle = verified
+        ? '${status?.aadharMasked ?? 'ID on file'} · Travellers see a verified badge on your profile.'
+        : 'Submit a 12-digit Aadhar number for demo verification. Travellers filter for verified guides.';
+
+    return RRCard(
+      color: headerColor,
+      border: Border.all(color: headerColor),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(verified ? Icons.verified : Icons.verified_user_outlined,
+                  color: Colors.white),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(title,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16)),
+              ),
+              TagChip(
+                label: 'Demo',
+                background: Colors.white.withValues(alpha: 0.2),
+                foreground: Colors.white,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(subtitle,
+              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: () => _openSheet(context, ref, verified),
+              icon: Icon(verified ? Icons.refresh : Icons.badge_outlined,
+                  color: Colors.white, size: 18),
+              label: Text(verified ? 'Resubmit' : 'Submit Aadhar',
+                  style: const TextStyle(color: Colors.white)),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Colors.white70),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openSheet(BuildContext context, WidgetRef ref, bool verified) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: _AadharForm(
+          onSubmit: (aadhar) async {
+            try {
+              await ref.read(guidesRepoProvider).submitAadhar(aadhar);
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+              _snack(context, 'Aadhar submitted — you\'re verified (demo).');
+              ref.invalidate(_aadharStatusProvider);
+            } catch (_) {
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+              _snack(context,
+                  "Couldn't reach the server. Check your connection and try again.");
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _AadharForm extends StatefulWidget {
+  final Future<void> Function(String aadhar) onSubmit;
+  const _AadharForm({required this.onSubmit});
+
+  @override
+  State<_AadharForm> createState() => _AadharFormState();
+}
+
+class _AadharFormState extends State<_AadharForm> {
+  final _controller = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final raw = _controller.text.replaceAll(RegExp(r'[\s-]'), '');
+    if (!RegExp(r'^\d{12}$').hasMatch(raw)) {
+      setState(() => _error = 'Aadhar must be exactly 12 digits.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    await widget.onSubmit(raw);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rr = context.rr;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Aadhar verification',
+                style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Demo check only — validates format, does not call UIDAI.',
+              style: TextStyle(color: rr.textSecondary, fontSize: 12),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              keyboardType: TextInputType.number,
+              autofocus: true,
+              maxLength: 14,
+              decoration: InputDecoration(
+                labelText: 'Aadhar number',
+                hintText: 'XXXX XXXX XXXX',
+                errorText: _error,
+                prefixIcon: const Icon(Icons.badge_outlined),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _busy ? null : _submit,
+                icon: _busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.verified_user_outlined),
+                label: Text(_busy ? 'Verifying…' : 'Verify Aadhar'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

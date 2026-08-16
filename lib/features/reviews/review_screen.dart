@@ -38,7 +38,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
     final ok = await ref.read(tripsApiRepoProvider).postReview(
           tripId: widget.trip.id,
-          guideId: widget.trip.itinerary.recommendedGuide.guide.id,
+          guideId: widget.trip.itinerary.recommendedGuide?.guide.id,
           ratings: {
             'route': _route,
             'guide': _guide,

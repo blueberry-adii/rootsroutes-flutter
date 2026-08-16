@@ -7,8 +7,11 @@ import '../../data/models/tourist_preferences.dart';
 import '../../data/models/trip.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/repositories/destinations_repository.dart';
+import '../../data/repositories/experiences_repository.dart';
 import '../../data/repositories/guides_repository.dart';
+import '../../data/repositories/messages_repository.dart';
 import '../../data/repositories/notifications_repository.dart';
+import '../../data/repositories/stays_repository.dart';
 import '../../data/repositories/preferences_repository.dart';
 import '../../data/repositories/safety_api_repository.dart';
 import '../../data/repositories/safety_repository.dart';
@@ -17,19 +20,11 @@ import '../../data/repositories/trip_repository.dart';
 import '../../data/repositories/trips_api_repository.dart';
 import 'ai_trip_planner_service.dart';
 import 'auth_service.dart';
-import 'guide_matching_service.dart';
 import 'http_ai_trip_planner_service.dart';
 import 'http_auth_service.dart';
 import 'http_route_service.dart';
-import 'mock_ai_trip_planner_service.dart';
-import 'mock_auth_service.dart';
-import 'mock_guide_matching_service.dart';
-import 'mock_route_service.dart';
-import 'mock_safety_service.dart';
-import 'route_service.dart';
-import 'safety_service.dart';
 
-// ---------- Infra: API client, tokens, availability ------------------------
+// ---------- Infra: API client, tokens, connectivity --------------------------
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 
@@ -37,8 +32,9 @@ final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(tokens: ref.watch(tokenStorageProvider)),
 );
 
-/// Holds the current live/offline/forcedMock state. Written to by the splash
-/// screen after it probes `/health`, read from everywhere else.
+/// Connectivity indicator — the app is now backend-only, so this is purely
+/// informational (used by the top-bar mode banner). Repos never branch on it;
+/// they always call the backend and let failures surface as retry UI.
 class ApiAvailabilityController extends StateNotifier<ApiMode> {
   final ApiAvailability _probe;
   ApiAvailabilityController(this._probe) : super(_probe.mode);
@@ -61,127 +57,77 @@ final apiModeProvider =
   return ApiAvailabilityController(ref.watch(apiAvailabilityProvider));
 });
 
-/// Convenience: true when we should hit the real backend.
+/// Kept for the connectivity banner. Do NOT gate repositories on this flag —
+/// they call the backend unconditionally and throw on failure.
 final apiLiveProvider = Provider<bool>((ref) {
   return ref.watch(apiModeProvider) == ApiMode.live;
 });
 
-// ---------- Service providers -----------------------------------------------
+// ---------- Service providers (always HTTP) ---------------------------------
 
-/// Auth swaps between mock and HTTP based on availability.
-///
-/// The AuthService interface is identical either way, so consuming code
-/// never has to branch.
 final authServiceProvider = Provider<AuthService>((ref) {
-  if (ref.watch(apiLiveProvider)) {
-    return HttpAuthService(
-      ref.watch(apiClientProvider),
-      ref.watch(tokenStorageProvider),
-    );
-  }
-  return MockAuthService();
+  return HttpAuthService(
+    ref.watch(apiClientProvider),
+    ref.watch(tokenStorageProvider),
+  );
 });
 
-/// AI trip planner. Live → hits `/ai/generate-itinerary` on the Node proxy;
-/// offline → deterministic mock. Both return the same [GeneratedItinerary]
-/// shape so UI code doesn't branch.
 final aiTripPlannerProvider = Provider<AiTripPlannerService>((ref) {
-  if (ref.watch(apiLiveProvider)) {
-    return HttpAiTripPlannerService(ref.watch(apiClientProvider));
-  }
-  return MockAiTripPlannerService();
+  return HttpAiTripPlannerService(ref.watch(apiClientProvider));
 });
 
-final guideMatchingProvider =
-    Provider<GuideMatchingService>((ref) => MockGuideMatchingService());
-
-/// Route service. `RouteService.fetchRoutes` (pre-trip) still uses the mock
-/// because the backend endpoint is trip-scoped. Once a trip is persisted
-/// we can call [HttpRouteService.rankForTrip] directly.
-final routeServiceProvider = Provider<RouteService>((ref) {
-  if (ref.watch(apiLiveProvider)) {
-    return HttpRouteService(ref.watch(apiClientProvider));
-  }
-  return MockRouteService();
-});
-
-/// Direct access to the HTTP route service for the trip-scoped ranking call.
-final httpRouteServiceProvider = Provider<HttpRouteService?>((ref) {
-  if (!ref.watch(apiLiveProvider)) return null;
+/// Trip-scoped route ranking. Always available now that we're HTTP-only.
+final httpRouteServiceProvider = Provider<HttpRouteService>((ref) {
   return HttpRouteService(ref.watch(apiClientProvider));
 });
 
-final safetyServiceProvider =
-    Provider<SafetyService>((ref) => MockSafetyService());
-
-/// Backend writes for safety (SOS, trusted contacts, push tokens).
 final safetyApiRepoProvider = Provider<SafetyApiRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return SafetyApiRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return SafetyApiRepository(api: ref.watch(apiClientProvider));
 });
 
 final tripRepositoryProvider =
     Provider<TripRepository>((ref) => TripRepository());
 
-// ---------- HTTP-backed repositories with mock fallback ---------------------
+// ---------- HTTP-backed repositories ----------------------------------------
 
 final destinationsRepoProvider = Provider<DestinationsRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return DestinationsRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return DestinationsRepository(api: ref.watch(apiClientProvider));
 });
 
 final guidesRepoProvider = Provider<GuidesRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return GuidesRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return GuidesRepository(api: ref.watch(apiClientProvider));
 });
 
 final safetyRepoProvider = Provider<SafetyRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return SafetyRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return SafetyRepository(api: ref.watch(apiClientProvider));
 });
 
 final tripsApiRepoProvider = Provider<TripsApiRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return TripsApiRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return TripsApiRepository(api: ref.watch(apiClientProvider));
 });
 
 final preferencesRepoProvider = Provider<PreferencesRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return PreferencesRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return PreferencesRepository(api: ref.watch(apiClientProvider));
 });
 
 final savedPlacesRepoProvider = Provider<SavedPlacesRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return SavedPlacesRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return SavedPlacesRepository(api: ref.watch(apiClientProvider));
 });
 
 final notificationsRepoProvider = Provider<NotificationsRepository>((ref) {
-  final live = ref.watch(apiLiveProvider);
-  return NotificationsRepository(
-    api: live ? ref.watch(apiClientProvider) : null,
-    live: live,
-  );
+  return NotificationsRepository(api: ref.watch(apiClientProvider));
+});
+
+final messagesRepoProvider = Provider<MessagesRepository>((ref) {
+  return MessagesRepository(api: ref.watch(apiClientProvider));
+});
+
+final experiencesRepoProvider = Provider<ExperiencesRepository>((ref) {
+  return ExperiencesRepository(api: ref.watch(apiClientProvider));
+});
+
+final staysRepoProvider = Provider<StaysRepository>((ref) {
+  return StaysRepository(api: ref.watch(apiClientProvider));
 });
 
 // ---------- Auth state ------------------------------------------------------
@@ -201,8 +147,8 @@ final currentUserProvider = Provider<UserProfile?>((ref) {
 // ---------- Tourist preferences (local mirror of backend) -------------------
 //
 // State is in-memory but persisted to the backend via [PreferencesRepository]
-// whenever it changes (best-effort; no-op when offline). The `HydrationService`
-// hydrates it at cold-start.
+// whenever it changes (best-effort). The `HydrationService` hydrates it at
+// cold-start.
 
 class TouristPreferencesController extends StateNotifier<TouristPreferences> {
   final Ref _ref;
@@ -245,7 +191,7 @@ class TouristPreferencesController extends StateNotifier<TouristPreferences> {
   }
 
   void _persist() {
-    // Fire and forget — offline mode is a no-op inside the repo.
+    // Fire and forget — errors are swallowed inside the repo.
     _ref.read(preferencesRepoProvider).save(state);
   }
 }

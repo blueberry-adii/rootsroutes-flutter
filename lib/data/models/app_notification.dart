@@ -1,4 +1,4 @@
-enum AppNotificationCategory { trip, guide, safety, system }
+enum AppNotificationCategory { trip, guide, safety, system, message }
 
 class AppNotification {
   final String id;
