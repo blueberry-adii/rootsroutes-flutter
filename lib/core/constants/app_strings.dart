@@ -2,7 +2,7 @@ class AppStrings {
   AppStrings._();
 
   static const String appName = 'Roots & Routes';
-  static const String appTagline = 'Roots. Routes. Safely.';
+  static const String appTagline = 'Travel the Routes, Trust the Roots...';
   static const String appDescription =
       'AI-powered, personalized and safety-aware tourism.';
 

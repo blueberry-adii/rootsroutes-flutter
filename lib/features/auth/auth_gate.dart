@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rootsroutes/core/constants/app_strings.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../core/services/http_auth_service.dart';
@@ -112,7 +113,7 @@ class _AuthGateState extends ConsumerState<AuthGate> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Roots. Routes. Safely.',
+                AppStrings.appTagline,
                 style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 14,
