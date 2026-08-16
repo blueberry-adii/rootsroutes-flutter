@@ -89,8 +89,9 @@ class _ExperiencesScreenState extends ConsumerState<ExperiencesScreen> {
                     },
                     selectedColor: AppColors.primarySoft,
                     labelStyle: TextStyle(
-                        color:
-                            sel ? AppColors.primary : AppColors.textPrimary,
+                        color: sel
+                            ? AppColors.primary
+                            : Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600),
                   ),
                 );

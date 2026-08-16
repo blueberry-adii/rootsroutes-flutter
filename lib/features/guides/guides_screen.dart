@@ -100,7 +100,9 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                   avatar: Icon(
                     Icons.female,
                     size: 16,
-                    color: womenOnly ? AppColors.primary : AppColors.textSecondary,
+                    color: womenOnly
+                        ? AppColors.primary
+                        : context.rr.textSecondary,
                   ),
                   label: const Text('Women guides only'),
                   selected: womenOnly,
@@ -112,7 +114,9 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                   },
                   selectedColor: AppColors.primarySoft,
                   labelStyle: TextStyle(
-                    color: womenOnly ? AppColors.primary : AppColors.textPrimary,
+                    color: womenOnly
+                        ? AppColors.primary
+                        : Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),
@@ -146,7 +150,9 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                   }),
                   selectedColor: AppColors.primarySoft,
                   labelStyle: TextStyle(
-                    color: sel ? AppColors.primary : AppColors.textPrimary,
+                    color: sel
+                        ? AppColors.primary
+                        : Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),

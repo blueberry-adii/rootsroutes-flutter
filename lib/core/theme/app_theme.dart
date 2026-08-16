@@ -77,8 +77,9 @@ class AppColorsDark {
   static const Color risk = Color(0xFFE87878);
 
   static const Color background = Color(0xFF10160F);
-  static const Color surface = Color(0xFF1A211C);
-  static const Color surfaceAlt = Color(0xFF232B25);
+  static const Color surface = Color(0xFF1E2620);
+  // Bumped brighter so chips/badges stand out from surface/background.
+  static const Color surfaceAlt = Color(0xFF303A33);
   static const Color textPrimary = Color(0xFFEDEEEA);
   static const Color textSecondary = Color(0xFFB6BEB8);
   static const Color textMuted = Color(0xFF7E8681);

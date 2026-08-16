@@ -290,25 +290,29 @@ class _StatBox extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    final rr = context.rr;
+    final scheme = Theme.of(context).colorScheme;
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: scheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: rr.divider),
         ),
         child: Column(
           children: [
             Icon(icon, color: color, size: 20),
             const SizedBox(height: 6),
             Text(value,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w700, fontSize: 15)),
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: Theme.of(context).textTheme.bodyLarge?.color)),
             Text(label,
-                style: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 11)),
+                style: TextStyle(
+                    color: rr.textSecondary, fontSize: 11)),
           ],
         ),
       ),
