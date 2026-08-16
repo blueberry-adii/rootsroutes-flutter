@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
-/// Standard rounded card used across the app.
+/// Standard rounded card used across the app. Colors flow from the active
+/// theme so light/dark mode Just Works.
 class RRCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -24,17 +25,19 @@ class RRCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = borderRadius ?? BorderRadius.circular(20);
+    final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: color ?? AppColors.surface,
+      color: color ?? scheme.surface,
       borderRadius: radius,
       child: InkWell(
-        borderRadius: radius is BorderRadius ? radius : BorderRadius.circular(20),
+        borderRadius:
+            radius is BorderRadius ? radius : BorderRadius.circular(20),
         onTap: onTap,
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: border ?? Border.all(color: AppColors.divider),
+            border: border ?? Border.all(color: context.rr.divider),
           ),
           child: child,
         ),

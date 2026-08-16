@@ -46,7 +46,6 @@ class SafetyCheckInScheduler {
 
   Future<void> _tick() async {
     final safety = _ref.read(safetyApiRepoProvider);
-    if (!safety.live) return;
 
     final loc =
         await _ref.read(locationServiceProvider).getCurrentLocation();

@@ -7,23 +7,21 @@ import '../models/itinerary.dart';
 import '../models/tourist_preferences.dart';
 import '../models/trip.dart';
 
-/// All trip-scoped writes to the Node backend. When the app is in
-/// mock/offline mode this is a no-op — the local [TripRepository] still
-/// holds them in memory.
+/// All trip-scoped writes to the Node backend. Backend-only — write
+/// methods return status booleans / nullable results rather than throwing,
+/// so callers can decide between snack vs full retry.
 class TripsApiRepository {
-  final ApiClient? api;
-  final bool live;
+  final ApiClient _api;
 
-  const TripsApiRepository({this.api, this.live = false});
+  const TripsApiRepository({required ApiClient api}) : _api = api;
+  // ignore_for_file: prefer_initializing_formals
 
   /// `POST /trips`. Returns the server-issued trip id + the pre-populated
   /// `tripDays` (so we know their server ids for later bulk-item calls).
   Future<({String? id, List<TripDayServer> days})> createTrip(
       TripRequest request) async {
-    final api = this.api;
-    if (!live || api == null) return (id: null, days: const <TripDayServer>[]);
     try {
-      final data = await api.post('/trips', body: {
+      final data = await _api.post('/trips', body: {
         'origin': request.origin,
         'destination': request.destination,
         'startDate': request.startDate.toIso8601String(),
@@ -57,10 +55,9 @@ class TripsApiRepository {
     required String tripId,
     required List<Map<String, Object?>> items,
   }) async {
-    final api = this.api;
-    if (!live || api == null || items.isEmpty) return;
+    if (items.isEmpty) return;
     try {
-      await api.post('/trips/$tripId/items/bulk', body: {'items': items});
+      await _api.post('/trips/$tripId/items/bulk', body: {'items': items});
     } catch (_) {
       // Silent — activity edits still work locally.
     }
@@ -104,10 +101,8 @@ class TripsApiRepository {
     required String itemId,
     required bool visited,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return;
     try {
-      await api.patch('/itinerary/items/$itemId',
+      await _api.patch('/itinerary/items/$itemId',
           body: {'status': visited ? 'VISITED' : 'PLANNED'});
     } catch (_) {
       // fall through
@@ -122,10 +117,8 @@ class TripsApiRepository {
   /// today (the backend doesn't include them on the list response). When it
   /// does, drop the mock fill-ins.
   Future<List<Trip>> listTrips() async {
-    final api = this.api;
-    if (!live || api == null) return const [];
     try {
-      final r = await api.getList('/trips');
+      final r = await _api.getList('/trips');
       return safeParseList(r.data, _parseTripSummary, tag: 'trips');
     } catch (_) {
       return const [];
@@ -135,10 +128,8 @@ class TripsApiRepository {
   /// `GET /trips/:tripId/itinerary` — full day-by-day breakdown, used when
   /// the user opens a trip we only have a summary of.
   Future<GeneratedItinerary?> fetchItinerary(Trip base) async {
-    final api = this.api;
-    if (!live || api == null) return null;
     try {
-      final data = await api.getData('/trips/${base.id}/itinerary');
+      final data = await _api.getData('/trips/${base.id}/itinerary');
       final raw = data is List
           ? data
           : (data is Map<String, dynamic> ? data['tripDays'] : null);
@@ -159,10 +150,8 @@ class TripsApiRepository {
     required ItineraryActivity activity,
     required int orderIndex,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return null;
     try {
-      final data = await api.post('/trips/$tripId/items', body: {
+      final data = await _api.post('/trips/$tripId/items', body: {
         'tripDayId': tripDayId,
         'title': activity.title,
         'description': activity.subtitle,
@@ -182,10 +171,8 @@ class TripsApiRepository {
 
   /// `DELETE /itinerary/items/:id`.
   Future<bool> deleteItem(String itemId) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.delete('/itinerary/items/$itemId');
+      await _api.delete('/itinerary/items/$itemId');
       return true;
     } catch (_) {
       return false;
@@ -200,10 +187,8 @@ class TripsApiRepository {
     DateTime? startTime,
     int? durationMinutes,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.patch('/itinerary/items/$itemId', body: {
+      await _api.patch('/itinerary/items/$itemId', body: {
         'title': ?title,
         'description': ?description,
         'startTime': ?(startTime != null ? _hhmm(startTime) : null),
@@ -226,10 +211,8 @@ class TripsApiRepository {
     required Map<String, int> ratings,
     required String comment,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.post('/reviews', body: {
+      await _api.post('/reviews', body: {
         'tripId': tripId,
         'guideId': ?guideId,
         'destinationId': ?destinationId,
@@ -250,10 +233,8 @@ class TripsApiRepository {
     required String tripId,
     required List<String> contactIds,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.post('/trips/$tripId/share',
+      await _api.post('/trips/$tripId/share',
           body: {'contactIds': contactIds});
       return true;
     } catch (_) {

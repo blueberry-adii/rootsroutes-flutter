@@ -10,7 +10,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/api_mode_banner.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/section_header.dart';
-import '../../data/api/api_availability.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -20,7 +19,7 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final ctrl = ref.read(settingsProvider.notifier);
     final rr = context.rr;
-    final mode = ref.watch(apiModeProvider);
+    final live = ref.watch(apiLiveProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
@@ -66,31 +65,11 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    const Text('Current mode',
+                    const Text('Current status',
                         style: TextStyle(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     const ApiModeBanner(),
                   ],
-                ),
-                Divider(color: rr.divider, height: 24),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Force offline demo mode',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(
-                      'Skip the /health probe and always use in-memory mocks. '
-                      'Takes effect on next app launch.',
-                      style: TextStyle(color: rr.textSecondary, fontSize: 12)),
-                  value: settings.forceMocks,
-                  onChanged: (v) async {
-                    await ctrl.setForceMocks(v);
-                    if (v) {
-                      ref.read(apiAvailabilityProvider).markOffline();
-                      ref.invalidate(apiModeProvider);
-                    } else {
-                      ref.read(apiModeProvider.notifier).refresh();
-                    }
-                  },
                 ),
                 Divider(color: rr.divider, height: 24),
                 OutlinedButton.icon(
@@ -101,9 +80,9 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  mode == ApiMode.live
+                  live
                       ? 'Talking to the Node backend.'
-                      : 'Using in-memory demo data.',
+                      : "Backend unreachable. Screens will show a Try again button.",
                   style: TextStyle(color: rr.textMuted, fontSize: 12),
                   textAlign: TextAlign.center,
                 ),

@@ -39,8 +39,8 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen>
   }
 
   Future<void> _refreshFromServer() async {
+    if (_trip.id.isEmpty) return;
     final api = ref.read(tripsApiRepoProvider);
-    if (!api.live || _trip.id.isEmpty) return;
     setState(() => _syncing = true);
     try {
       final freshItinerary = await api.fetchItinerary(_trip);
@@ -89,9 +89,8 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen>
     days[dayIdx] = days[dayIdx].copyWith(activities: acts);
     _commit(days);
 
-    // Only sync if we have a server id (persisted trip in live mode).
+    // Only sync if we have a server id (persisted trip).
     final api = ref.read(tripsApiRepoProvider);
-    if (!api.live) return;
     final ok = await api.deleteItem(a.id);
     if (!ok && mounted) {
       _rollback(snapshot, 'Couldn\'t delete "${a.title}". Restored.');
@@ -113,8 +112,8 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen>
 
     final api = ref.read(tripsApiRepoProvider);
     final tripDayId = day.serverId;
-    // Skip sync if offline OR if the day was never persisted (mock-only trip).
-    if (!api.live || tripDayId == null) return;
+    // Skip sync if the day was never persisted server-side.
+    if (tripDayId == null) return;
 
     final serverId = await api.addItem(
       tripId: _trip.id,

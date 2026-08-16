@@ -5,25 +5,25 @@ import '../models/safety.dart';
 import '../models/safety_risk.dart';
 
 /// Server-side safety writes (SOS, trusted contacts, push tokens).
-/// All methods are best-effort: they return status booleans rather than
-/// throwing, so the UI can keep working when the backend is down.
+///
+/// Write methods return status booleans / nullable payloads rather than
+/// throwing, so the calling UI can decide whether to surface a snack or
+/// a full retry state. Read methods (like [assess]) return null on
+/// unrecoverable errors.
 class SafetyApiRepository {
-  final ApiClient? api;
-  final bool live;
+  final ApiClient _api;
 
-  const SafetyApiRepository({this.api, this.live = false});
+  const SafetyApiRepository({required ApiClient api}) : _api = api;
+  // ignore_for_file: prefer_initializing_formals
 
-  /// `POST /safety/sos`. Server persists the event and pings trusted
-  /// contacts. Returns the server-issued alert id (or null when offline).
+  /// POST /safety/sos.
   Future<String?> postSos({
     required double latitude,
     required double longitude,
     String? tripId,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return null;
     try {
-      final data = await api.post('/safety/sos', body: {
+      final data = await _api.post('/safety/sos', body: {
         'latitude': latitude,
         'longitude': longitude,
         'tripId': ?tripId,
@@ -35,16 +35,14 @@ class SafetyApiRepository {
     }
   }
 
-  /// `POST /users/me/trusted-contacts`.
+  /// POST /users/me/trusted-contacts.
   Future<TrustedContactRecord?> addTrustedContact({
     required String name,
     required String phone,
     required String relation,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return null;
     try {
-      final data = await api.post('/users/me/trusted-contacts', body: {
+      final data = await _api.post('/users/me/trusted-contacts', body: {
         'name': name,
         'phone': phone,
         'relation': relation,
@@ -64,13 +62,10 @@ class SafetyApiRepository {
     }
   }
 
-  /// `GET /users/me/trusted-contacts`. Backend hasn't formally listed this
-  /// but standard REST convention. Falls back to empty when unreachable.
+  /// GET /users/me/trusted-contacts.
   Future<List<TrustedContactRecord>> listTrustedContacts() async {
-    final api = this.api;
-    if (!live || api == null) return const [];
     try {
-      final r = await api.getList('/users/me/trusted-contacts');
+      final r = await _api.getList('/users/me/trusted-contacts');
       return safeParseList<TrustedContactRecord>(
         r.data,
         (m) => TrustedContactRecord(
@@ -88,17 +83,13 @@ class SafetyApiRepository {
     }
   }
 
-  /// `POST /safety/check` — assess risk at a coordinate. Returns null when
-  /// offline OR when the endpoint isn't shipped yet (client stays on the
-  /// fallback hard-coded indicator in that case; see BACKEND_REQUESTS.md).
+  /// POST /safety/check — risk assessment at a coordinate. Null on failure.
   Future<SafetyRiskIndicator?> assess({
     required double latitude,
     required double longitude,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return null;
     try {
-      final data = await api.post('/safety/check', body: {
+      final data = await _api.post('/safety/check', body: {
         'latitude': latitude,
         'longitude': longitude,
       });
@@ -135,17 +126,14 @@ class SafetyApiRepository {
     }
   }
 
-  /// `POST /safety/checkin` — hourly safety pulse. Server creates a SAFETY
-  /// notification with a snapshot of nearby risk + closest help. Returns
-  /// true on success.
+  /// POST /safety/checkin — hourly safety pulse. Server creates a SAFETY
+  /// notification with a snapshot of nearby risk + closest help.
   Future<bool> hourlyCheckin({
     required double latitude,
     required double longitude,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.post('/safety/checkin', body: {
+      await _api.post('/safety/checkin', body: {
         'latitude': latitude,
         'longitude': longitude,
       });
@@ -155,16 +143,13 @@ class SafetyApiRepository {
     }
   }
 
-  /// `POST /users/me/push-tokens` — registers an FCM/APNs token so the
-  /// backend can push notifications to this device.
+  /// POST /users/me/push-tokens.
   Future<bool> registerPushToken({
     required String token,
     required String platform, // 'ios' | 'android' | 'web'
   }) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.post('/users/me/push-tokens',
+      await _api.post('/users/me/push-tokens',
           body: {'token': token, 'platform': platform});
       return true;
     } catch (_) {

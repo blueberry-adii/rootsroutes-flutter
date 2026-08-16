@@ -22,8 +22,7 @@ class RootsRoutesApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       title: AppStrings.appName,
       theme: AppTheme.light(),
-      // Dark theme reuses the same seeded scheme for now; can diverge later.
-      darkTheme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: settings.themeMode,
       routerConfig: router,
     );

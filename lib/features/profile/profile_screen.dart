@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../core/services/providers.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/tag_chip.dart';
@@ -17,6 +17,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final prefs = ref.watch(touristPreferencesProvider);
+    final rr = context.rr;
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -44,7 +45,7 @@ class ProfileScreen extends ConsumerWidget {
                     Text(user?.name ?? 'Traveler',
                         style: Theme.of(context).textTheme.headlineMedium),
                     Text(user?.email ?? '',
-                        style: const TextStyle(color: AppColors.textSecondary)),
+                        style: TextStyle(color: rr.textSecondary)),
                     const SizedBox(height: 6),
                     TagChip(
                       label: user?.role.name.toUpperCase() ?? 'TRAVELER',
@@ -61,13 +62,13 @@ class ProfileScreen extends ConsumerWidget {
           RRCard(
             child: Column(
               children: [
-                _row('Travel style', _travelLabel(prefs.travelStyle)),
-                const Divider(height: 20),
-                _row('Interests', prefs.interests.join(', ')),
-                const Divider(height: 20),
-                _row('Budget tier', prefs.budgetTier.name),
-                const Divider(height: 20),
-                _row('Transport', prefs.transportPref.name),
+                _row(context, 'Travel style', _travelLabel(prefs.travelStyle)),
+                Divider(height: 20, color: rr.divider),
+                _row(context, 'Interests', prefs.interests.join(', ')),
+                Divider(height: 20, color: rr.divider),
+                _row(context, 'Budget tier', prefs.budgetTier.name),
+                Divider(height: 20, color: rr.divider),
+                _row(context, 'Transport', prefs.transportPref.name),
               ],
             ),
           ),
@@ -76,17 +77,17 @@ class ProfileScreen extends ConsumerWidget {
           RRCard(
             child: Column(
               children: [
-                _safetyRow('Avoid isolated locations',
+                _safetyRow(context, 'Avoid isolated locations',
                     prefs.safety.avoidIsolatedLocations),
-                _safetyRow('Avoid late-night travel',
+                _safetyRow(context, 'Avoid late-night travel',
                     prefs.safety.avoidLateNightTravel),
-                _safetyRow('Prefer verified guides',
+                _safetyRow(context, 'Prefer verified guides',
                     prefs.safety.preferVerifiedGuides),
-                _safetyRow('Prefer women guides',
+                _safetyRow(context, 'Prefer women guides',
                     prefs.safety.preferWomenGuides),
-                _safetyRow('Prefer populated routes',
+                _safetyRow(context, 'Prefer populated routes',
                     prefs.safety.preferPopulatedRoutes),
-                _safetyRow('Share trip with trusted contact',
+                _safetyRow(context, 'Share trip with trusted contact',
                     prefs.safety.shareTripWithContact),
               ],
             ),
@@ -103,7 +104,7 @@ class ProfileScreen extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppRoutes.settings),
                 ),
-                const Divider(height: 1),
+                Divider(height: 1, color: rr.divider),
                 ListTile(
                   leading: const Icon(Icons.info_outline),
                   title: const Text('About Roots & Routes'),
@@ -116,12 +117,10 @@ class ProfileScreen extends ConsumerWidget {
                         'Hackathon prototype. Community-first, safety-aware tourism.',
                   ),
                 ),
-                const Divider(height: 1),
+                Divider(height: 1, color: rr.divider),
                 ListTile(
-                  leading:
-                      const Icon(Icons.logout, color: AppColors.risk),
-                  title: const Text('Sign out',
-                      style: TextStyle(color: AppColors.risk)),
+                  leading: Icon(Icons.logout, color: rr.risk),
+                  title: Text('Sign out', style: TextStyle(color: rr.risk)),
                   onTap: () async {
                     await ref.read(authServiceProvider).signOut();
                     if (context.mounted) context.go(AppRoutes.signIn);
@@ -135,34 +134,48 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _row(String label, String value) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _row(BuildContext context, String label, String value) {
+    final rr = context.rr;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(label, style: TextStyle(color: rr.textSecondary)),
+        ),
+        Expanded(
+          child: Text(value,
+              style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).textTheme.bodyLarge?.color)),
+        ),
+      ],
+    );
+  }
+
+  Widget _safetyRow(BuildContext context, String label, bool on) {
+    final rr = context.rr;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
         children: [
-          SizedBox(
-              width: 120,
-              child: Text(label,
-                  style: const TextStyle(color: AppColors.textSecondary))),
+          Icon(on ? Icons.check_circle : Icons.circle_outlined,
+              color: on ? scheme.primary : rr.textMuted, size: 18),
+          const SizedBox(width: 10),
           Expanded(
-            child: Text(value,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  color: on
+                      ? Theme.of(context).textTheme.bodyLarge?.color
+                      : rr.textSecondary,
+                )),
           ),
         ],
-      );
-
-  Widget _safetyRow(String label, bool on) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Icon(on ? Icons.check_circle : Icons.circle_outlined,
-                color: on ? AppColors.primary : AppColors.textMuted, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(label,
-                  style: const TextStyle(fontWeight: FontWeight.w500)),
-            ),
-          ],
-        ),
-      );
+      ),
+    );
+  }
 
   String _travelLabel(TravelStyle s) => switch (s) {
         TravelStyle.solo => 'Solo',

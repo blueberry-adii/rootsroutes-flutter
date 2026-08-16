@@ -852,12 +852,8 @@ class TripsTab extends ConsumerWidget {
   const TripsTab({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
-    final api = ref.read(tripsApiRepoProvider);
-    if (!api.live) return;
-    final trips = await api.listTrips();
-    if (trips.isNotEmpty) {
-      ref.read(tripsProvider.notifier).state = trips;
-    }
+    final trips = await ref.read(tripsApiRepoProvider).listTrips();
+    ref.read(tripsProvider.notifier).state = trips;
   }
 
   @override

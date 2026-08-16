@@ -53,6 +53,41 @@ class AppColors {
   static const List<Color> sunsetGradient = [accent, risk];
 }
 
+/// Dark-mode palette. Same hue family as [AppColors] but shifted so contrast
+/// works on dark backgrounds.
+class AppColorsDark {
+  AppColorsDark._();
+
+  // Brighter primary so it stays legible on dark surfaces.
+  static const Color primary = Color(0xFF5FB894);
+  static const Color primarySoft = Color(0xFF1B3A2E);
+  static const Color onPrimary = Color(0xFF06231A);
+
+  static const Color accent = Color(0xFFE8916F);
+  static const Color accentSoft = Color(0xFF3A241D);
+
+  static const Color ocean = Color(0xFF7EB6C4);
+  static const Color oceanSoft = Color(0xFF20363E);
+
+  static const Color roots = Color(0xFFC7A585);
+  static const Color rootsSoft = Color(0xFF3A2D22);
+
+  static const Color safe = Color(0xFF6BC48B);
+  static const Color caution = Color(0xFFE9C25E);
+  static const Color risk = Color(0xFFE87878);
+
+  static const Color background = Color(0xFF10160F);
+  static const Color surface = Color(0xFF1A211C);
+  static const Color surfaceAlt = Color(0xFF232B25);
+  static const Color textPrimary = Color(0xFFEDEEEA);
+  static const Color textSecondary = Color(0xFFB6BEB8);
+  static const Color textMuted = Color(0xFF7E8681);
+  static const Color divider = Color(0xFF2E3730);
+
+  static const List<Color> heroGradient = [Color(0xFF16352A), Color(0xFF20404C)];
+  static const List<Color> sunsetGradient = [Color(0xFF6A2F22), Color(0xFF4B1414)];
+}
+
 /// Non-Material semantic colors exposed via ThemeExtension so widgets can do
 /// `Theme.of(context).extension<RRColors>()!.roots` and the whole app rebuilds
 /// on theme change.
@@ -105,6 +140,23 @@ class RRColors extends ThemeExtension<RRColors> {
     divider: AppColors.divider,
     heroGradient: AppColors.heroGradient,
     sunsetGradient: AppColors.sunsetGradient,
+  );
+
+  static const dark = RRColors(
+    roots: AppColorsDark.roots,
+    rootsSoft: AppColorsDark.rootsSoft,
+    ocean: AppColorsDark.ocean,
+    oceanSoft: AppColorsDark.oceanSoft,
+    accentSoft: AppColorsDark.accentSoft,
+    safe: AppColorsDark.safe,
+    caution: AppColorsDark.caution,
+    risk: AppColorsDark.risk,
+    surfaceAlt: AppColorsDark.surfaceAlt,
+    textSecondary: AppColorsDark.textSecondary,
+    textMuted: AppColorsDark.textMuted,
+    divider: AppColorsDark.divider,
+    heroGradient: AppColorsDark.heroGradient,
+    sunsetGradient: AppColorsDark.sunsetGradient,
   );
 
   @override
@@ -323,6 +375,167 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.primaryDark,
         contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  static ThemeData dark() {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppColorsDark.primary,
+      primary: AppColorsDark.primary,
+      onPrimary: AppColorsDark.onPrimary,
+      secondary: AppColorsDark.accent,
+      surface: AppColorsDark.surface,
+      error: AppColorsDark.risk,
+      brightness: Brightness.dark,
+    ).copyWith(
+      surfaceContainerHighest: AppColorsDark.surfaceAlt,
+      outlineVariant: AppColorsDark.divider,
+    );
+
+    final base = ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: AppColorsDark.background,
+      extensions: const [RRColors.dark],
+    );
+
+    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+      bodyColor: AppColorsDark.textPrimary,
+      displayColor: AppColorsDark.textPrimary,
+    );
+    final displayFont = GoogleFonts.fraunces(
+      textStyle: const TextStyle(color: AppColorsDark.textPrimary),
+    );
+
+    return base.copyWith(
+      textTheme: textTheme.copyWith(
+        displayLarge: displayFont.copyWith(
+          fontSize: 40,
+          fontWeight: FontWeight.w600,
+          height: 1.1,
+        ),
+        displayMedium: displayFont.copyWith(
+          fontSize: 30,
+          fontWeight: FontWeight.w600,
+          height: 1.15,
+        ),
+        headlineLarge: displayFont.copyWith(
+          fontSize: 26,
+          fontWeight: FontWeight.w600,
+        ),
+        headlineMedium: displayFont.copyWith(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+        ),
+        titleLarge:
+            textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        titleMedium:
+            textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        bodyLarge:
+            textTheme.bodyLarge?.copyWith(color: AppColorsDark.textPrimary),
+        bodyMedium:
+            textTheme.bodyMedium?.copyWith(color: AppColorsDark.textSecondary),
+        labelLarge:
+            textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColorsDark.background,
+        foregroundColor: AppColorsDark.textPrimary,
+        centerTitle: false,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: scheme.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surfaceContainerHighest,
+        selectedColor: AppColorsDark.primarySoft,
+        side: BorderSide.none,
+        labelStyle: TextStyle(color: scheme.onSurface),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          minimumSize: const Size.fromHeight(52),
+          elevation: 0,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle:
+              const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.primary,
+          minimumSize: const Size.fromHeight(52),
+          side: BorderSide(color: scheme.primary, width: 1.4),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle:
+              const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: scheme.primary,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surface,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.primary, width: 1.6),
+        ),
+        labelStyle: const TextStyle(color: AppColorsDark.textSecondary),
+        hintStyle: const TextStyle(color: AppColorsDark.textMuted),
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        indicatorColor: AppColorsDark.primarySoft,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        height: 68,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: scheme.onSurface,
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColorsDark.surfaceAlt,
+        contentTextStyle: const TextStyle(color: AppColorsDark.textPrimary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         behavior: SnackBarBehavior.floating,
       ),
