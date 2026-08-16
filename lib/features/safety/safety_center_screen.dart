@@ -189,6 +189,7 @@ class _ActionsGrid extends ConsumerWidget {
     Future<void> reportIssue() async {
       final reason = await showModalBottomSheet<String>(
         context: context,
+        isScrollControlled: true,
         builder: (_) => const _ReportSheet(),
       );
       if (reason == null) return;
@@ -271,67 +272,72 @@ class _ReportSheetState extends State<_ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final rr = context.rr;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Report an issue',
-              style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 6),
-          Text('Your report goes to a local moderator queue.',
-              style: TextStyle(color: rr.textSecondary)),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _categories
-                .map((c) => ChoiceChip(
-                      label: Text(c),
-                      selected: _category == c,
-                      onSelected: (_) => setState(() => _category = c),
-                    ))
-                .toList(),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _controller,
-            maxLines: 4,
-            decoration: const InputDecoration(
-              hintText: 'What happened? (optional)',
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+              Text('Report an issue',
+                  style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 6),
+              Text('Your report goes to a local moderator queue.',
+                  style: TextStyle(color: rr.textSecondary)),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _categories
+                    .map((c) => ChoiceChip(
+                          label: Text(c),
+                          selected: _category == c,
+                          onSelected: (_) => setState(() => _category = c),
+                        ))
+                    .toList(),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _controller,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  hintText: 'What happened? (optional)',
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: ElevatedButton(
-                  onPressed: () {
-                    final text = _controller.text.trim();
-                    Navigator.of(context).pop(
-                      text.isEmpty ? _category : '$_category · $text',
-                    );
-                  },
-                  child: const Text('Submit'),
-                ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final text = _controller.text.trim();
+                        Navigator.of(context).pop(
+                          text.isEmpty ? _category : '$_category · $text',
+                        );
+                      },
+                      child: const Text('Submit'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
