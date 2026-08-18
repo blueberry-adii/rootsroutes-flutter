@@ -5,7 +5,11 @@ import '../../data/models/destination.dart';
 import '../../data/models/guide.dart';
 import '../../data/models/message.dart';
 import '../../data/models/trip.dart';
+import '../../data/models/trip_blog.dart';
 import '../../features/auth/auth_gate.dart';
+import '../../features/blogs/blog_read_screen.dart';
+import '../../features/blogs/blogs_feed_screen.dart';
+import '../../features/blogs/write_blog_screen.dart';
 import '../../features/auth/sign_in_screen.dart';
 import '../../features/auth/sign_up_screen.dart';
 import '../../features/destinations/destination_detail_screen.dart';
@@ -64,6 +68,9 @@ class AppRoutes {
   static const trustedContacts = '/trusted-contacts';
   static const messages = '/messages';
   static const chat = '/chat';
+  static const blogs = '/blogs';
+  static const writeBlog = '/blog/write';
+  static const blogRead = '/blog/read';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -211,6 +218,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) {
           final convo = state.extra as Conversation;
           return ChatScreen(conversation: convo);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.blogs,
+        builder: (_, _) => const BlogsFeedScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.writeBlog,
+        builder: (_, state) {
+          final trip = state.extra as Trip;
+          return WriteBlogScreen(trip: trip);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.blogRead,
+        builder: (_, state) {
+          final blog = state.extra as TripBlog;
+          return BlogReadScreen(blog: blog);
         },
       ),
     ],

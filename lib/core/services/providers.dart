@@ -7,6 +7,7 @@ import '../../data/models/tourist_preferences.dart';
 import '../../data/models/trip.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/repositories/destinations_repository.dart';
+import '../../data/repositories/blogs_repository.dart';
 import '../../data/repositories/experiences_repository.dart';
 import '../../data/repositories/guides_repository.dart';
 import '../../data/repositories/messages_repository.dart';
@@ -128,6 +129,10 @@ final experiencesRepoProvider = Provider<ExperiencesRepository>((ref) {
 
 final staysRepoProvider = Provider<StaysRepository>((ref) {
   return StaysRepository(api: ref.watch(apiClientProvider));
+});
+
+final blogsRepoProvider = Provider<BlogsRepository>((ref) {
+  return BlogsRepository(api: ref.watch(apiClientProvider));
 });
 
 // ---------- Auth state ------------------------------------------------------

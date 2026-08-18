@@ -251,6 +251,16 @@ class _TopBar extends ConsumerWidget {
         const ApiModeBanner(),
         const SizedBox(width: 8),
         IconButton(
+          tooltip: 'Traveller stories',
+          onPressed: () => context.push(AppRoutes.blogs),
+          icon: const Icon(Icons.auto_stories_outlined),
+          style: IconButton.styleFrom(
+            backgroundColor: scheme.surface,
+            shape: CircleBorder(side: BorderSide(color: rr.divider)),
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton(
           tooltip: 'Messages',
           onPressed: () => context.push(AppRoutes.messages),
           icon: const Icon(Icons.chat_bubble_outline),
@@ -744,8 +754,10 @@ class _MiniCard extends StatelessWidget {
                 left: 10,
                 child: TagChip(
                   label: badge,
+                  // Pill bg fixed white — use the light-mode brand green
+                  // so the label has contrast on both themes.
                   background: Colors.white.withValues(alpha: 0.92),
-                  foreground: Theme.of(context).colorScheme.primary,
+                  foreground: AppColors.primary,
                 ),
               ),
             ],

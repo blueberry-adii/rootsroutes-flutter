@@ -90,7 +90,7 @@ class _ExperiencesScreenState extends ConsumerState<ExperiencesScreen> {
                     selectedColor: context.rr.primarySoft,
                     labelStyle: TextStyle(
                         color: sel
-                            ? AppColors.primary
+                            ? context.rr.primary
                             : Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600),
                   ),
@@ -159,8 +159,10 @@ class _ExperienceCard extends StatelessWidget {
                 top: 12,
                 child: TagChip(
                   label: exp.category,
+                  // Pill bg is fixed white — pin foreground dark so it reads
+                  // on both themes.
                   background: Colors.white.withValues(alpha: 0.92),
-                  foreground: context.rr.textPrimary,
+                  foreground: AppColors.textPrimary,
                 ),
               ),
               Positioned(

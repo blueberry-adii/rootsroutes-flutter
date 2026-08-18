@@ -9,6 +9,17 @@ import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/tag_chip.dart';
 import '../../data/models/tourist_preferences.dart';
+import '../../data/models/trip_blog.dart';
+
+/// Reward-points balance for the signed-in user.
+final _pointsProvider = FutureProvider.autoDispose<int>((ref) {
+  return ref.watch(blogsRepoProvider).myPoints();
+});
+
+/// Blogs the current user has written.
+final _myBlogsProvider = FutureProvider.autoDispose<List<TripBlog>>((ref) {
+  return ref.watch(blogsRepoProvider).mine();
+});
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -58,6 +69,10 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
+          _RewardsCard(),
+          const SizedBox(height: 20),
+          _MyStoriesSection(),
+          const SizedBox(height: 20),
           const SectionHeader(title: 'Your travel preferences'),
           RRCard(
             child: Column(
@@ -184,4 +199,146 @@ class ProfileScreen extends ConsumerWidget {
         TravelStyle.friends => 'Friends',
         TravelStyle.group => 'Group',
       };
+}
+
+/// Reward-points chip. Taps into the public blogs feed.
+class _RewardsCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rr = context.rr;
+    final scheme = Theme.of(context).colorScheme;
+    final async = ref.watch(_pointsProvider);
+    final points = async.maybeWhen(data: (v) => v, orElse: () => 0);
+    return RRCard(
+      color: rr.primarySoft,
+      border: Border.all(color: rr.primary),
+      onTap: () => context.push(AppRoutes.blogs),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.emoji_events_rounded,
+                color: scheme.primary, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Rewards',
+                    style: TextStyle(
+                        color: rr.textSecondary,
+                        fontSize: 11,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                async.when(
+                  loading: () => Text('Loading…',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          color: scheme.primary)),
+                  error: (_, _) => Text('— pts',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          color: scheme.primary)),
+                  data: (v) => Text('$v pts',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 22,
+                          color: scheme.primary)),
+                ),
+                Text(
+                  points > 0
+                      ? 'Read stories from other travellers.'
+                      : 'Write a trip blog to start earning.',
+                  style: TextStyle(color: rr.textSecondary, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: rr.textMuted),
+        ],
+      ),
+    );
+  }
+}
+
+/// List of blogs the current user has written.
+class _MyStoriesSection extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rr = context.rr;
+    final async = ref.watch(_myBlogsProvider);
+    return async.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (list) {
+        if (list.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeader(
+              title: 'Your stories',
+              subtitle: '${list.length} published',
+              onSeeAll: () => context.push(AppRoutes.blogs),
+            ),
+            for (final b in list.take(3))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: RRCard(
+                  onTap: () => context.push(AppRoutes.blogRead, extra: b),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: rr.primarySoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.article_outlined,
+                            color: rr.primary, size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(b.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14)),
+                            if (b.trip != null)
+                              Text(
+                                '${b.trip!.origin} → ${b.trip!.destination}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: rr.textSecondary, fontSize: 12),
+                              ),
+                          ],
+                        ),
+                      ),
+                      TagChip(
+                        label: '+${b.pointsAwarded}',
+                        icon: Icons.emoji_events_outlined,
+                        background: rr.primarySoft,
+                        foreground: rr.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

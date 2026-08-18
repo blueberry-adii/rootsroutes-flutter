@@ -101,7 +101,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                     Icons.female,
                     size: 16,
                     color: womenOnly
-                        ? AppColors.primary
+                        ? context.rr.primary
                         : context.rr.textSecondary,
                   ),
                   label: const Text('Women guides only'),
@@ -115,7 +115,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                   selectedColor: context.rr.primarySoft,
                   labelStyle: TextStyle(
                     color: womenOnly
-                        ? AppColors.primary
+                        ? context.rr.primary
                         : Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
@@ -151,7 +151,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                   selectedColor: context.rr.primarySoft,
                   labelStyle: TextStyle(
                     color: sel
-                        ? AppColors.primary
+                        ? context.rr.primary
                         : Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,

@@ -61,7 +61,49 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(ok ? 'Feedback saved. Thank you!' : 'Saved locally.')),
     );
+    // Offer to write a blog next — awards points on submit.
+    await _promptForBlog();
+    if (!mounted) return;
     context.go(AppRoutes.home);
+  }
+
+  Future<void> _promptForBlog() async {
+    if (!mounted) return;
+    final rr = context.rr;
+    final scheme = Theme.of(context).colorScheme;
+    final wants = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        icon: Icon(Icons.emoji_events_rounded,
+            color: scheme.primary, size: 36),
+        title: const Text('Earn +100 points'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Share your story about this trip and get reward points.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            Text('+50 bonus if you add photos.',
+                style: TextStyle(color: rr.textSecondary, fontSize: 12)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Maybe later'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Write my story'),
+          ),
+        ],
+      ),
+    );
+    if (wants == true && mounted) {
+      await context.push(AppRoutes.writeBlog, extra: widget.trip);
+    }
   }
 
   @override

@@ -93,8 +93,9 @@ class _StayCard extends StatelessWidget {
                 top: 12,
                 child: TagChip(
                   label: _label(stay.type),
+                  // Pill bg is fixed white — pin foreground dark.
                   background: Colors.white.withValues(alpha: 0.92),
-                  foreground: context.rr.textPrimary,
+                  foreground: AppColors.textPrimary,
                 ),
               ),
               if (stay.isCommunity)
