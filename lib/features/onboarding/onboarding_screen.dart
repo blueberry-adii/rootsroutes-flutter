@@ -122,7 +122,7 @@ class _StepIndicator extends StatelessWidget {
               height: 4,
               margin: EdgeInsets.only(right: i == total - 1 ? 0 : 6),
               decoration: BoxDecoration(
-                color: active ? AppColors.primary : context.rr.divider,
+                color: active ? context.rr.primary : context.rr.divider,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -181,7 +181,7 @@ class _StylePage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : context.rr.textPrimary,
+              color: selected ? context.rr.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -223,7 +223,7 @@ class _InterestsPage extends StatelessWidget {
             },
             selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : context.rr.textPrimary,
+              color: selected ? context.rr.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -259,14 +259,14 @@ class _BudgetPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                       color: selected
-                          ? AppColors.primary
+                          ? context.rr.primary
                           : context.rr.divider),
                 ),
                 child: Row(
                   children: [
                     Icon(_icon(b),
                         color: selected
-                            ? AppColors.primary
+                            ? context.rr.primary
                             : context.rr.textSecondary),
                     const SizedBox(width: 12),
                     Text(_label(b),
@@ -274,7 +274,7 @@ class _BudgetPage extends StatelessWidget {
                             fontWeight: FontWeight.w700, fontSize: 15)),
                     const Spacer(),
                     if (selected)
-                      const Icon(Icons.check_circle, color: AppColors.primary),
+                      Icon(Icons.check_circle, color: context.rr.primary),
                   ],
                 ),
               ),
@@ -320,7 +320,7 @@ class _TransportPage extends StatelessWidget {
                 Icon(_icon(t),
                     size: 16,
                     color: selected
-                        ? AppColors.primary
+                        ? context.rr.primary
                         : context.rr.textSecondary),
                 const SizedBox(width: 6),
                 Text(_label(t)),
@@ -328,7 +328,7 @@ class _TransportPage extends StatelessWidget {
             ),
             selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : context.rr.textPrimary,
+              color: selected ? context.rr.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );

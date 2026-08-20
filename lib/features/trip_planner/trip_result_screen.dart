@@ -289,6 +289,13 @@ class _HeroCard extends StatelessWidget {
                 background: Colors.white.withValues(alpha: 0.2),
                 foreground: Colors.white,
               ),
+              if (it.source == 'ml-v1')
+                TagChip(
+                  label: 'AI-planned',
+                  icon: Icons.auto_awesome,
+                  background: Colors.white.withValues(alpha: 0.2),
+                  foreground: Colors.white,
+                ),
             ],
           ),
         ],

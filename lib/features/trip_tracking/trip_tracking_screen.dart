@@ -264,7 +264,7 @@ class _QuickAction extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final c = color ?? AppColors.primary;
+    final c = color ?? context.rr.primary;
     return RRCard(
       onTap: onTap,
       child: Column(

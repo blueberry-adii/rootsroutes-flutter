@@ -330,8 +330,8 @@ class _ActivityCard extends StatelessWidget {
               margin: const EdgeInsets.only(top: 2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: a.visited ? AppColors.primary : context.rr.surface,
-                border: Border.all(color: AppColors.primary, width: 2),
+                color: a.visited ? context.rr.primary : context.rr.surface,
+                border: Border.all(color: context.rr.primary, width: 2),
               ),
               child: a.visited
                   ? const Icon(Icons.check, size: 12, color: Colors.white)

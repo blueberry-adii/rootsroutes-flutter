@@ -153,6 +153,9 @@ class GeneratedItinerary {
   final RouteOption? primaryRoute;
   final List<RouteOption> alternativeRoutes;
   final List<String> explanations;
+  // 'ml-v1' when the Python roots_ml service produced this plan; 'mock'
+  // when the backend fell back to its deterministic mock.
+  final String? source;
 
   const GeneratedItinerary({
     required this.id,
@@ -173,6 +176,7 @@ class GeneratedItinerary {
     this.primaryRoute,
     this.alternativeRoutes = const [],
     this.explanations = const [],
+    this.source,
   });
 
   int get durationDays => days.length;
@@ -199,5 +203,6 @@ class GeneratedItinerary {
         primaryRoute: primaryRoute,
         alternativeRoutes: alternativeRoutes,
         explanations: explanations,
+        source: source,
       );
 }

@@ -187,7 +187,7 @@ class _RoleCard extends StatelessWidget {
           color: selected ? context.rr.primarySoft : context.rr.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : context.rr.divider,
+            color: selected ? context.rr.primary : context.rr.divider,
             width: selected ? 1.6 : 1,
           ),
         ),
@@ -195,7 +195,7 @@ class _RoleCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon,
-                color: selected ? AppColors.primary : context.rr.textSecondary,
+                color: selected ? context.rr.primary : context.rr.textSecondary,
                 size: 26),
             const SizedBox(height: 12),
             Text(title,

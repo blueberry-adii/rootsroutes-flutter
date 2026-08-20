@@ -63,6 +63,7 @@ class HttpAiTripPlannerService implements AiTripPlannerService {
       rootsScore: rootsScore,
       days: days.isEmpty ? _emptyDays(request) : days,
       explanations: explanations,
+      source: map['source'] as String?,
     );
   }
 

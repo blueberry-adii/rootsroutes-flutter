@@ -340,7 +340,7 @@ class _WithStep extends StatelessWidget {
                 label: Text(_label(s)),
                 selectedColor: context.rr.primarySoft,
                 labelStyle: TextStyle(
-                  color: sel ? AppColors.primary : context.rr.textPrimary,
+                  color: sel ? context.rr.primary : context.rr.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               );
@@ -406,7 +406,7 @@ class _InterestsStep extends StatelessWidget {
             },
             selectedColor: context.rr.primarySoft,
             labelStyle: TextStyle(
-              color: selected ? AppColors.primary : context.rr.textPrimary,
+              color: selected ? context.rr.primary : context.rr.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -479,18 +479,17 @@ class _BudgetStepState extends State<_BudgetStep> {
   }
 
   Widget _quickBudget(int amount) {
+    final selected = widget.value == amount;
     return ChoiceChip(
       label: Text(formatInr(amount)),
-      selected: widget.value == amount,
+      selected: selected,
       onSelected: (_) {
         _controller.text = amount.toString();
         widget.onChange(amount);
       },
       selectedColor: context.rr.primarySoft,
       labelStyle: TextStyle(
-        color: widget.value == amount
-            ? AppColors.primary
-            : context.rr.textPrimary,
+        color: selected ? context.rr.primary : context.rr.textPrimary,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -537,12 +536,12 @@ class _TransportStep extends StatelessWidget {
                 avatar: Icon(_icon(t),
                     size: 16,
                     color: sel
-                        ? AppColors.primary
+                        ? context.rr.primary
                         : context.rr.textSecondary),
                 label: Text(_label(t)),
                 selectedColor: context.rr.primarySoft,
                 labelStyle: TextStyle(
-                  color: sel ? AppColors.primary : context.rr.textPrimary,
+                  color: sel ? context.rr.primary : context.rr.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               );
@@ -563,12 +562,12 @@ class _TransportStep extends StatelessWidget {
                 avatar: Icon(r.$3,
                     size: 16,
                     color: sel
-                        ? AppColors.primary
+                        ? context.rr.primary
                         : context.rr.textSecondary),
                 label: Text(r.$2),
                 selectedColor: context.rr.primarySoft,
                 labelStyle: TextStyle(
-                  color: sel ? AppColors.primary : context.rr.textPrimary,
+                  color: sel ? context.rr.primary : context.rr.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               );
