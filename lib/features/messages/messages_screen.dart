@@ -154,12 +154,8 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
       BuildContext context, WidgetRef ref, MessageContact c) async {
     ref.read(eventLoggerProvider).log('chat_open_requested',
         payload: {'peerId': c.userId, 'peerRole': c.role});
-    final repo = ref.read(messagesRepoProvider);
-    if (!repo.live) {
-      _snack(context, 'Backend offline — messaging disabled in demo mode.');
-      return;
-    }
-    final convo = await repo.openConversation(c.userId);
+    final convo =
+        await ref.read(messagesRepoProvider).openConversation(c.userId);
     if (!context.mounted) return;
     if (convo == null) {
       _snack(context, 'Couldn\'t start conversation.');

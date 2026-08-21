@@ -3,20 +3,17 @@ import '../api/safe_parse.dart';
 import '../models/app_notification.dart';
 
 /// `GET/PATCH/POST /notifications` — server-persisted notification feed.
-///
-/// Falls back to empty/false when offline. UI merges these with the
-/// in-memory feed (immediate events emitted by the app itself).
+/// Backend-only. UI merges these with the in-memory feed (immediate
+/// events the app emits locally).
 class NotificationsRepository {
-  final ApiClient? api;
-  final bool live;
+  final ApiClient _api;
 
-  const NotificationsRepository({this.api, this.live = false});
+  const NotificationsRepository({required ApiClient api}) : _api = api;
+  // ignore_for_file: prefer_initializing_formals
 
   Future<List<AppNotification>> list() async {
-    final api = this.api;
-    if (!live || api == null) return const [];
     try {
-      final r = await api.getList('/notifications');
+      final r = await _api.getList('/notifications');
       return safeParseList(r.data, _parse, tag: 'notifications');
     } catch (_) {
       return const [];
@@ -24,10 +21,8 @@ class NotificationsRepository {
   }
 
   Future<bool> markRead(String id) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.patch('/notifications/$id/read');
+      await _api.patch('/notifications/$id/read');
       return true;
     } catch (_) {
       return false;
@@ -35,10 +30,8 @@ class NotificationsRepository {
   }
 
   Future<bool> markAllRead() async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.post('/notifications/read-all');
+      await _api.post('/notifications/read-all');
       return true;
     } catch (_) {
       return false;

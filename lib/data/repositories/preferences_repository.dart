@@ -2,24 +2,22 @@ import '../api/api_client.dart';
 import '../api/api_dtos.dart';
 import '../models/tourist_preferences.dart';
 
-/// Backend-backed CRUD for tourist preferences.
-///
-/// Falls back to `null` on read and silent no-op on write when the API is
-/// unavailable — callers should keep local state as the source of truth
-/// until a successful round-trip.
+/// Backend-backed CRUD for tourist preferences. Backend-only:
+///   • [fetch] returns null when the backend has no row yet (404) or on
+///     any transport failure — HydrationService handles null as "keep the
+///     local defaults".
+///   • [save] returns true on success, false on any failure. The caller
+///     (the `TouristPreferencesController` StateNotifier) uses fire-and-
+///     forget writes so the UI isn't blocked.
 class PreferencesRepository {
-  final ApiClient? api;
-  final bool live;
+  final ApiClient _api;
 
-  const PreferencesRepository({this.api, this.live = false});
+  const PreferencesRepository({required ApiClient api}) : _api = api;
+  // ignore_for_file: prefer_initializing_formals
 
-  /// `GET /users/me/preferences`. Returns null when offline or missing
-  /// (backend returns 404 for users who never set preferences).
   Future<TouristPreferences?> fetch() async {
-    final api = this.api;
-    if (!live || api == null) return null;
     try {
-      final data = await api.getData('/users/me/preferences');
+      final data = await _api.getData('/users/me/preferences');
       final map = data as Map<String, dynamic>?;
       if (map == null) return null;
       return ApiDtos.parsePreferences(map);
@@ -28,12 +26,9 @@ class PreferencesRepository {
     }
   }
 
-  /// `PUT /users/me/preferences`. Returns true on success.
   Future<bool> save(TouristPreferences prefs) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.put('/users/me/preferences',
+      await _api.put('/users/me/preferences',
           body: ApiDtos.preferencesToBackend(prefs));
       return true;
     } catch (_) {

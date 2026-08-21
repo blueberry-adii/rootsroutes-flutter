@@ -2,35 +2,30 @@ import '../api/api_client.dart';
 import '../api/safe_parse.dart';
 import '../models/saved_place.dart';
 
-/// `POST/GET/DELETE /saved` — a small helper that hides envelope-parsing.
-/// When offline: returns empty and short-circuits writes.
+/// `POST/GET/DELETE /saved` — small helper that hides envelope-parsing.
+/// Backend-only: returns empty / null / false on any transport failure.
 class SavedPlacesRepository {
-  final ApiClient? api;
-  final bool live;
+  final ApiClient _api;
 
-  const SavedPlacesRepository({this.api, this.live = false});
+  const SavedPlacesRepository({required ApiClient api}) : _api = api;
+  // ignore_for_file: prefer_initializing_formals
 
   Future<List<SavedPlace>> list() async {
-    final api = this.api;
-    if (!live || api == null) return const [];
     try {
-      final r = await api.getList('/saved');
+      final r = await _api.getList('/saved');
       return safeParseList(r.data, _parse, tag: 'saved_places');
     } catch (_) {
       return const [];
     }
   }
 
-  /// Returns the created row id, or null on failure/offline.
   Future<String?> save({
     String? destinationId,
     String? experienceId,
     String? accommodationId,
   }) async {
-    final api = this.api;
-    if (!live || api == null) return null;
     try {
-      final data = await api.post('/saved', body: {
+      final data = await _api.post('/saved', body: {
         'destinationId': ?destinationId,
         'experienceId': ?experienceId,
         'accommodationId': ?accommodationId,
@@ -43,10 +38,8 @@ class SavedPlacesRepository {
   }
 
   Future<bool> remove(String savedId) async {
-    final api = this.api;
-    if (!live || api == null) return false;
     try {
-      await api.delete('/saved/$savedId');
+      await _api.delete('/saved/$savedId');
       return true;
     } catch (_) {
       return false;

@@ -8,8 +8,11 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/launchers.dart';
 import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/routing/app_router.dart';
 import '../../data/models/app_notification.dart';
 import '../../data/models/safety.dart';
+import '../../data/repositories/safety_api_repository.dart';
+import 'package:go_router/go_router.dart';
 
 /// India national emergency number. Wired to the big SOS button.
 const String _nationalEmergency = '112';
@@ -24,11 +27,13 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
   bool _triggered = false;
   bool _loadingPoints = true;
   List<EmergencyPoint> _points = const [];
+  List<TrustedContactRecord> _contacts = const [];
 
   @override
   void initState() {
     super.initState();
     _loadPoints();
+    _loadContacts();
   }
 
   Future<void> _loadPoints() async {
@@ -43,6 +48,13 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
     } catch (_) {
       if (mounted) setState(() => _loadingPoints = false);
     }
+  }
+
+  Future<void> _loadContacts() async {
+    final list =
+        await ref.read(safetyApiRepoProvider).listTrustedContacts();
+    if (!mounted) return;
+    setState(() => _contacts = list);
   }
 
   Future<void> _triggerSos() async {
@@ -163,17 +175,28 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
           RRCard(
             child: Column(
               children: [
-                _row(Icons.place_outlined, 'Current location',
-                    'Varkala North Cliff (demo)'),
-                const Divider(height: 20),
-                _row(Icons.person_outline, 'Trusted contact',
-                    'Aditya · +91-98765 43210 (demo)'),
+                _row(
+                  Icons.person_outline,
+                  'Trusted contacts',
+                  _contacts.isEmpty
+                      ? 'None on file — tap to add'
+                      : _contacts
+                          .take(2)
+                          .map((c) => '${c.contact.name} · ${c.contact.phone}')
+                          .join('\n'),
+                  onTap: () => context.push(AppRoutes.trustedContacts),
+                ),
                 const Divider(height: 20),
                 _row(Icons.handshake_outlined, 'Assigned guide',
                     guide?.name ?? 'Not assigned'),
                 const Divider(height: 20),
-                _row(Icons.local_hospital_outlined, 'Nearest hospital',
-                    'Varkala Taluk (1.2 km)'),
+                _row(
+                  Icons.local_hospital_outlined,
+                  'Nearest help',
+                  _points.isEmpty
+                      ? 'Loading…'
+                      : '${_points.first.name} · ${_points.first.phone}',
+                ),
               ],
             ),
           ),
@@ -249,9 +272,9 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
     );
   }
 
-  Widget _row(IconData icon, String label, String value) {
+  Widget _row(IconData icon, String label, String value, {VoidCallback? onTap}) {
     final rr = context.rr;
-    return Row(
+    final child = Row(
       children: [
         Icon(icon, size: 18, color: rr.textSecondary),
         const SizedBox(width: 10),
@@ -262,12 +285,25 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            maxLines: 1,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
+        if (onTap != null) ...[
+          const SizedBox(width: 6),
+          Icon(Icons.chevron_right, color: rr.textMuted, size: 18),
+        ],
       ],
+    );
+    if (onTap == null) return child;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: child,
+      ),
     );
   }
 

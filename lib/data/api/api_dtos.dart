@@ -239,6 +239,7 @@ class ApiDtos {
         : const <String, dynamic>{};
     return LocalGuide(
       id: _asString(m['id']),
+      userId: _asString(user['id']),
       name: _asString(user['name'], fallback: 'Guide'),
       location: _asString(m['location']),
       bio: _asString(m['bio']),

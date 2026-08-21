@@ -11,6 +11,7 @@ import '../../core/widgets/rr_card.dart';
 import '../../core/widgets/save_button.dart';
 import '../../core/widgets/tag_chip.dart';
 import '../../data/models/accommodation.dart';
+import '../../core/utils/launchers.dart';
 import '../../data/models/saved_place.dart';
 
 final _staysListProvider = FutureProvider<List<Accommodation>>((ref) {
@@ -271,16 +272,18 @@ class _StaySheet extends StatelessWidget {
                   ),
                 ),
                 ElevatedButton.icon(
-                  onPressed: () {
+                  onPressed: () async {
+                    await Launchers.copy('${stay.name} — ${stay.location}');
+                    if (!context.mounted) return;
                     Navigator.of(context).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(
-                              'Room booking flow ships after the demo.')),
+                      SnackBar(
+                        content: Text('Address copied — paste into Maps to navigate.'),
+                      ),
                     );
                   },
-                  icon: const Icon(Icons.event_available_outlined),
-                  label: const Text('Request stay'),
+                  icon: const Icon(Icons.copy_all_outlined),
+                  label: const Text('Copy address'),
                 ),
               ],
             ),

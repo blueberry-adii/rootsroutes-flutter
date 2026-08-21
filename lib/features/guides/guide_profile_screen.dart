@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
+import '../../core/routing/app_router.dart';
 import '../../core/services/notifications_controller.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/network_image_box.dart';
 import '../../core/widgets/primary_button.dart';
@@ -13,7 +17,13 @@ import '../../core/widgets/tag_chip.dart';
 import '../../data/api/api_exception.dart';
 import '../../data/models/app_notification.dart';
 import '../../data/models/guide.dart';
-import 'guide_contact_sheet.dart';
+import '../../data/models/guide_review.dart';
+
+/// Real reviews for a given guide id.
+final _guideReviewsProvider =
+    FutureProvider.family.autoDispose<List<GuideReview>, String>((ref, id) {
+  return ref.watch(guidesRepoProvider).reviewsFor(id);
+});
 
 class GuideProfileScreen extends ConsumerWidget {
   final LocalGuide guide;
@@ -194,22 +204,39 @@ class GuideProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const SectionHeader(title: 'Reviews'),
-                _DemoReview(
-                  author: 'Meera R.',
-                  stars: 5,
-                  text:
-                      '${guide.name} took us to places we\'d never have found on our own. Felt safe throughout.',
-                ),
+                _GuideReviews(guideId: guide.id),
                 const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () =>
-                            GuideContactSheet.show(context, guide),
+                        onPressed: () async {
+                          if (guide.userId.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'This guide isn\'t on the messaging network yet.'),
+                              ),
+                            );
+                            return;
+                          }
+                          final convo = await ref
+                              .read(messagesRepoProvider)
+                              .openConversation(guide.userId);
+                          if (!context.mounted) return;
+                          if (convo == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content:
+                                    Text("Couldn't start conversation — try again."),
+                              ),
+                            );
+                            return;
+                          }
+                          context.push(AppRoutes.chat, extra: convo);
+                        },
                         icon: const Icon(Icons.chat_bubble_outline),
-                        label: const Text('Contact'),
+                        label: const Text('Message'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -320,17 +347,82 @@ class _StatBox extends StatelessWidget {
   }
 }
 
-class _DemoReview extends StatelessWidget {
-  final String author;
-  final int stars;
-  final String text;
-  const _DemoReview({
-    required this.author,
-    required this.stars,
-    required this.text,
-  });
+/// Live guide reviews block. Loads from GET /guides/:id/reviews.
+class _GuideReviews extends ConsumerWidget {
+  final String guideId;
+  const _GuideReviews({required this.guideId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rr = context.rr;
+    final async = ref.watch(_guideReviewsProvider(guideId));
+    return async.when(
+      loading: () => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          SectionHeader(title: 'Reviews'),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (reviews) {
+        if (reviews.isEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeader(title: 'Reviews'),
+              RRCard(
+                child: Row(
+                  children: [
+                    Icon(Icons.chat_outlined, color: rr.textMuted),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'No reviews yet — be the first after your trip.',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionHeader(
+              title: 'Reviews',
+              subtitle: '${reviews.length} from travellers',
+            ),
+            for (final r in reviews.take(5))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _ReviewCard(review: r),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ReviewCard extends StatelessWidget {
+  final GuideReview review;
+  const _ReviewCard({required this.review});
+
   @override
   Widget build(BuildContext context) {
+    final rr = context.rr;
+    final scheme = Theme.of(context).colorScheme;
     return RRCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,29 +431,41 @@ class _DemoReview extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 14,
-                backgroundColor: context.rr.primarySoft,
-                child: Text(author.characters.first,
-                    style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700)),
+                backgroundColor: rr.primarySoft,
+                child: Text(
+                  review.authorName.isEmpty
+                      ? '?'
+                      : review.authorName.characters.first.toUpperCase(),
+                  style: TextStyle(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
-              Text(author,
+              Text(review.authorName,
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               const Spacer(),
-              Row(
-                children: List.generate(
-                    5,
-                    (i) => Icon(
-                          i < stars ? Icons.star : Icons.star_border,
-                          color: context.rr.accent,
-                          size: 14,
-                        )),
+              Text(
+                DateFormat.MMMd().format(review.createdAt),
+                style: TextStyle(color: rr.textMuted, fontSize: 11),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(text, style: const TextStyle(height: 1.4)),
+          const SizedBox(height: 6),
+          Row(
+            children: List.generate(
+                5,
+                (i) => Icon(
+                      i < review.rating ? Icons.star : Icons.star_border,
+                      color: rr.accent,
+                      size: 14,
+                    )),
+          ),
+          if (review.comment.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(review.comment, style: const TextStyle(height: 1.4)),
+          ],
         ],
       ),
     );

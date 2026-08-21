@@ -6,6 +6,7 @@ import '../api/safe_parse.dart';
 import '../models/availability_slot.dart';
 import '../models/guide.dart';
 import '../models/guide_request.dart';
+import '../models/guide_review.dart';
 
 /// Backend-only guides repository.
 ///
@@ -130,6 +131,19 @@ class GuidesRepository {
       tripStart: DateTime.tryParse(trip['startDate'] as String? ?? ''),
       tripEnd: DateTime.tryParse(trip['endDate'] as String? ?? ''),
     );
+  }
+
+  /// GET /guides/:id/reviews — public reviews for a guide.
+  Future<List<GuideReview>> reviewsFor(String guideId) async {
+    try {
+      final r = await _api.getList('/guides/$guideId/reviews');
+      return r.data
+          .whereType<Map<String, dynamic>>()
+          .map(GuideReview.fromMap)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// GET /guides/availability.

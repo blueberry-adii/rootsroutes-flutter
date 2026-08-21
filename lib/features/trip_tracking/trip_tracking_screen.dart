@@ -7,7 +7,6 @@ import '../../core/services/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/rr_card.dart';
-import '../guides/guide_contact_sheet.dart';
 import '../../core/widgets/safety_pill.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/tag_chip.dart';
@@ -89,7 +88,7 @@ class TripTrackingScreen extends ConsumerWidget {
                 child: _QuickAction(
                   icon: Icons.chat_outlined,
                   label: 'Guide',
-                  onTap: () {
+                  onTap: () async {
                     final g = trip.itinerary.recommendedGuide?.guide;
                     if (g == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -97,7 +96,25 @@ class TripTrackingScreen extends ConsumerWidget {
                       );
                       return;
                     }
-                    GuideContactSheet.show(context, g);
+                    if (g.userId.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('Guide isn\'t on the messaging network yet.')),
+                      );
+                      return;
+                    }
+                    final convo = await ref
+                        .read(messagesRepoProvider)
+                        .openConversation(g.userId);
+                    if (!context.mounted) return;
+                    if (convo == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text("Couldn't start conversation.")),
+                      );
+                      return;
+                    }
+                    context.push(AppRoutes.chat, extra: convo);
                   },
                 ),
               ),

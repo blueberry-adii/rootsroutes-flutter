@@ -174,7 +174,7 @@ class GuideDashboardScreen extends ConsumerWidget {
           const _AvailabilitySection(),
           const SizedBox(height: 24),
           Text(
-            'Messaging + payouts ship after MVP.',
+            'Tourists who match your expertise can now message you and request bookings.',
             style: TextStyle(color: rr.textMuted, fontSize: 12),
             textAlign: TextAlign.center,
           ),

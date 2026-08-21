@@ -1,5 +1,6 @@
 class LocalGuide {
   final String id;
+  final String userId;
   final String name;
   final String location;
   final String bio;
@@ -17,6 +18,7 @@ class LocalGuide {
 
   const LocalGuide({
     required this.id,
+    this.userId = '',
     required this.name,
     required this.location,
     required this.bio,

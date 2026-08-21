@@ -30,18 +30,20 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     // the average server-side (Backend.md §4.1). Comment must be at least
     // 5 chars per the schema, so we fall back to a summary if the user
     // didn't type anything.
+    final guideMatch = widget.trip.itinerary.recommendedGuide;
     final text = _text.text.trim();
     final comment = text.isNotEmpty
         ? text
-        : 'Route $_route★ · Guide $_guide★ · Places $_places★ · '
-            'Safety $_safety★ · Cost $_cost★.';
+        : (guideMatch != null
+            ? 'Route $_route★ · Guide $_guide★ · Places $_places★ · Safety $_safety★ · Cost $_cost★.'
+            : 'Route $_route★ · Places $_places★ · Safety $_safety★ · Cost $_cost★.');
 
     final ok = await ref.read(tripsApiRepoProvider).postReview(
           tripId: widget.trip.id,
-          guideId: widget.trip.itinerary.recommendedGuide?.guide.id,
+          guideId: guideMatch?.guide.id,
           ratings: {
             'route': _route,
-            'guide': _guide,
+            if (guideMatch != null) 'guide': _guide,
             'places': _places,
             'safety': _safety,
             'costAccuracy': _cost,
@@ -51,16 +53,22 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
     ref.read(notificationsProvider.notifier).push(
           category: AppNotificationCategory.trip,
-          title: ok ? 'Review submitted' : 'Review saved locally',
+          title: ok ? 'Review submitted' : 'Review not saved',
           body: ok
               ? 'Thanks — your feedback improves recommendations for other travellers.'
-              : 'Backend offline. We\'ll sync your review the next time you\'re online.',
+              : "We couldn't reach the server. Try again shortly.",
         );
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? 'Feedback saved. Thank you!' : 'Saved locally.')),
+      SnackBar(
+        content: Text(ok
+            ? 'Feedback saved. Thank you!'
+            : "Couldn't save review. Check your connection."),
+      ),
     );
+    setState(() => _submitting = false);
+    if (!ok) return; // don't push the user forward when the save failed
     // Offer to write a blog next — awards points on submit.
     await _promptForBlog();
     if (!mounted) return;
@@ -109,6 +117,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final rr = context.rr;
+    final hasGuide = widget.trip.itinerary.recommendedGuide != null;
     return Scaffold(
       appBar: AppBar(title: const Text('How was your trip?')),
       body: ListView(
@@ -124,10 +133,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
               label: 'Route',
               value: _route,
               onChanged: (v) => setState(() => _route = v)),
-          _StarRow(
-              label: 'Guide',
-              value: _guide,
-              onChanged: (v) => setState(() => _guide = v)),
+          if (hasGuide)
+            _StarRow(
+                label: 'Guide',
+                value: _guide,
+                onChanged: (v) => setState(() => _guide = v)),
           _StarRow(
               label: 'Places',
               value: _places,

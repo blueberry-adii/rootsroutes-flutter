@@ -45,12 +45,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _refresh({bool silent = false}) async {
-    final repo = ref.read(messagesRepoProvider);
-    if (!repo.live) {
-      if (!silent) setState(() => _loading = false);
-      return;
-    }
-    final list = await repo.messages(widget.conversation.id);
+    final list = await ref
+        .read(messagesRepoProvider)
+        .messages(widget.conversation.id);
     if (!mounted) return;
     setState(() {
       _messages = list;
